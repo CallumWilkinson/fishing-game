@@ -1,0 +1,33 @@
+name: Protect quality controls
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: frozen-gates
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Inspect protected paths
+    if: github.repository == 'CallumWilkinson/fishing-game' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # Inspect PR metadata, comments and changed paths.
+      statuses: write # Publish the verdict on the exact PR head.
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Report each open PR's verdict
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/report-frozen-gates.mjs
