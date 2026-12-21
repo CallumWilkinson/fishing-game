@@ -1,0 +1,45 @@
+name: Browser foundation tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Check the browser fixture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked packages
+        run: npm ci --ignore-scripts
+      - name: Validate branch commits and the current title
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node_modules/.bin/commitlint --strict --from "$BASE_SHA" --to "$HEAD_SHA"
+          printf '%s\n' "$PR_TITLE" | node_modules/.bin/commitlint --strict
+      - name: Install Chromium
+        run: node_modules/.bin/playwright install --with-deps --only-shell chromium
+      - name: Run shared foundation tests
+        run: bash scripts/check.sh
