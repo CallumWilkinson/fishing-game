@@ -13,19 +13,19 @@ test('Given_InterruptedSession_When_ReplayingCommands_Then_OnlyActiveStepsCount'
   expect(result).toEqual({ tick: 6, paused: false });
 });
 
-test('Given_PausedClock_When_SavingAndRestoring_Then_NoTimeElapses', async () => {
+test('Given_PausedClock_When_SavingAndRestoring_Then_NoTimeElapses', () => {
   // Given
   const startingTick = fc.integer({ min: 0, max: 1000000 });
   const stepsAway = fc.integer({ min: 1, max: 100 });
   // When
-  const replay = fc.asyncProperty(startingTick, stepsAway, async (tick, steps) => {
+  const replay = fc.property(startingTick, stepsAway, (tick, steps) => {
     let clock = advance({ tick, paused: false }, 'pause');
     for (let i = 0; i < steps; i++) clock = advance(clock, 'step');
     const restored = parseSave(JSON.parse(JSON.stringify({ version: 1, clock })));
     return restored.clock.tick === tick && restored.clock.paused;
   });
   // Then
-  await expect(fc.assert(replay, { seed: 1234 })).resolves.toBeUndefined();
+  expect(() => fc.assert(replay, { seed: 1234 })).not.toThrow();
 });
 
 test.each([

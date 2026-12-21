@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 test('Given_VisibleLake_When_RequestingDetails_Then_TheSceneHasGeometry', async ({
   page,
@@ -9,8 +9,7 @@ test('Given_VisibleLake_When_RequestingDetails_Then_TheSceneHasGeometry', async 
   await page.goto('./');
   const button = page.getByRole('button', { name: 'Show details' });
   // When
-  if (hasTouch) await button.tap();
-  else await button.click();
+  await activate(button, hasTouch);
   // Then
   await expect(page.getByRole('status')).toHaveText(/^1 draw call · [1-9]\d* triangles$/);
 });
@@ -30,6 +29,7 @@ test('Given_LostContext_When_RestoringGraphics_Then_TheSceneRendersAgain', async
   await page.goto('./');
   await page.getByText('Scene ready').waitFor();
   const canvas = page.locator('canvas');
+  const before = await canvas.screenshot();
   const extension = await canvas.evaluateHandle((element) => {
     const control = (element as HTMLCanvasElement)
       .getContext('webgl2')
@@ -42,7 +42,27 @@ test('Given_LostContext_When_RestoringGraphics_Then_TheSceneRendersAgain', async
   // When
   await extension.evaluate((control) => control.restoreContext());
   await page.getByText('Scene ready').waitFor();
-  await page.getByRole('button', { name: 'Show details' }).click();
+  const restored = await canvas.screenshot();
   // Then
-  await expect(page.getByRole('status')).toHaveText(/^1 draw call · [1-9]\d* triangles$/);
+  expect(restored.equals(before)).toBe(true);
 });
+
+test('Given_FixedScene_When_DrawingAFrame_Then_ItFitsMobileBudgets', async ({ page }) => {
+  // Given
+  await page.goto('./');
+  await page.getByText('Scene ready').waitFor();
+  // When
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const details = await page.getByRole('status').innerText();
+  const match = /^(\d+) draw calls? · (\d+) triangles$/.exec(details);
+  const calls = Number(match?.[1]);
+  const triangles = Number(match?.[2]);
+  // Then
+  expect(calls > 0 && calls <= 50 && triangles > 0 && triangles <= 50_000, details).toBe(true);
+});
+
+async function activate(button: Locator, hasTouch: boolean) {
+  if (hasTouch) await button.tap();
+  else await button.click();
+}
