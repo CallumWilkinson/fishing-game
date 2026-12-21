@@ -11,7 +11,11 @@ export default {
         const name =
           callee.type === 'CallExpression' ? source.getText(callee.callee) : source.getText(callee);
         if (!/^(test|it)(\.(concurrent|sequential|each|for))*$/.test(name)) return;
-        const title = node.arguments[0]?.value;
+        const scenario = node.arguments[0];
+        const title =
+          scenario?.type === 'TemplateLiteral'
+            ? scenario.quasis.map((part) => part.value.cooked).join('%s')
+            : scenario?.value;
         const body = node.arguments.at(-1)?.body;
         if (!/^Given_.+_When_.+_Then_.+$/.test(title) || body?.type !== 'BlockStatement') {
           context.report({

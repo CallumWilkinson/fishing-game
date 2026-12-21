@@ -15,10 +15,18 @@ export default defineConfig({
       args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
     },
   },
-  webServer: {
-    command: 'vite preview --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173/fishing-game/',
-  },
+  webServer: [
+    {
+      command: 'vite preview --host 127.0.0.1 --port 4173 --strictPort',
+      url: 'http://127.0.0.1:4173/fishing-game/',
+    },
+    {
+      command:
+        'vite build e2e/fixture --base /fishing-game/ && vite preview e2e/fixture --base /fishing-game/ --host 127.0.0.1 --port 4187 --strictPort',
+      url: 'http://127.0.0.1:4187/fishing-game/',
+      timeout: 120_000,
+    },
+  ],
   projects: [
     {
       name: 'portrait',
