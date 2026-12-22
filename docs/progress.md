@@ -36,25 +36,28 @@ No physical device results or gameplay performance claims yet.
   completed on `86ff5b9`. It included browser save and offline tests, both
   CodeQL jobs and Dependency Review. A successful job does not prove the
   absence of security alerts. Every new revision needs a fresh result.
-- The [current hosted run](https://github.com/CallumWilkinson/fishing-game/actions/runs/50932856138)
+- The [hosted rerun after reopening](https://github.com/CallumWilkinson/fishing-game/actions/runs/50975665305)
   at `e66956a` passed all foundation jobs, including 19 Node guard tests,
   eight Vitest tests and 51 browser tests. CodeQL's
   [separate verdict](https://github.com/CallumWilkinson/fishing-game/runs/157229643243)
   reports no new alerts in the changed code. Dependency Review passed.
-  The trusted scan still rejects the protected change pending owner approval.
+  The [trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/50754334953/job/157371950549)
+  rejected the protected change while the approval label was absent.
+  The owner comment matched the commit.
   The expected automatic Codex review has not appeared, but the independent
   reviews and local fault trials are recorded in the audit.
-- The owner supplied an active default-branch ruleset requiring pull requests,
-  squash, current checks, resolved discussions and CodeQL protection. It lists
-  no bypasses. The file guard rejected the protected files. A live test of
-  enforcement and approval expiry is still outstanding.
+- The live [Protect Main ruleset](https://github.com/CallumWilkinson/fishing-game/rules/30103633)
+  requires pull requests, squash, current checks from GitHub Actions,
+  resolved discussions and CodeQL protection. It lists no bypasses.
+  The owner confirmed the merge was blocked. GitHub also returned
+  `blocked` for the reopened PR. Approval expiry still needs a live trial.
 
 ## Remaining work
 
-- Verify the final revision, the CodeQL findings, GitHub review output
-  and all [owner settings](repository-settings.md). Confirm automatic branch
-  cleanup and that an unapproved revision actually cannot merge. The shared
-  owner account cannot prove who issued approval.
+- Recheck the exact revision, security results and owner approval just
+  before merging. Automatic deletion of merged branches was off during
+  the [settings check](repository-settings.md). The shared owner account
+  cannot establish who issued an approval.
 - Extend the audit to all remaining controls, including hosted security
   failures, stale results and the advisory reports. Keep automated merging
   off pending that evidence. Update the documentation branches after the

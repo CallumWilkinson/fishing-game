@@ -55,7 +55,7 @@ These tests use a synthetic encounter and emulated browser. They establish local
 - An uncompressed triangle passed the first structural check by declaring a compression extension without using it. The updated checker rejected the same model and accepted the five original asset records. It checks references to mesh and texture compression. Real model decoding still needs verification when production models exist.
 - The report checker rejected a missing portrait group and an empty unit suite in isolated reports. It also passed on real results from six browser tests across the three viewports and the eight unit tests.
 - The [first hosted run of the new report checker](https://github.com/CallumWilkinson/fishing-game/actions/runs/50932382992/job/157227923141) stopped at Knip because the new script was called only from Bash. Exposing the same command through npm made both Knip and the checker pass locally without an exclusion.
-- An advisory ESLint run on the fixture source at complexity 15 and nesting depth 4 produced no warnings. The thresholds remain advisory. Lighthouse measurements are outstanding. Production duplication reporting is deferred until there is meaningful gameplay code to compare.
+- An advisory ESLint run on the fixture source at complexity 15 and nesting depth 4 produced no warnings. The thresholds remain advisory. See the local Lighthouse measurements below. Production duplication reporting is deferred until there is meaningful gameplay code to compare.
 
 ## Final revision fault trials
 
@@ -92,11 +92,50 @@ tree. All clean checks passed before and after.
 | Frame limits | Actual test assertion passed synthetic telemetry at 50 draw calls and 50,000 triangles, rejected 51 calls and 50,001 triangles individually | Synthetic telemetry, not a live render |
 
 The coverage challenge recovered to 100% for both lines and branches.
-Hosted CodeQL severity and dependency-advisory failure trials, the actual
-ruleset's merge block and approval withdrawal are still open. Do not
-merge an intentionally bad revision to obtain this evidence.
+The owner confirmed the blocked merge and GitHub reported PR #3 blocked
+after reopening. Hosted trials of missing, outdated and above-threshold
+CodeQL results, a known dependency advisory and approval withdrawal are
+still open. Never merge a bad revision to obtain evidence.
 
 The isolated weak-test mutation trial generated 13 mutants and passed
 all eight weakened tests on its initial run, but timed out at 105.16 s
-(exit 124) before scoring the mutants. The clean hosted mutation score
-passed. Deliberate rejection below the 80% score is still unverified.
+(exit 124) before scoring the mutants. The independent auditor repeated
+the trial with more time and the same 80% threshold. Weakening three
+assertions let all eight ordinary tests pass while three of seven scored
+mutations survived. Stryker correctly failed in 150.62 s at 57.14%
+(exit 1). Six mutants failed compilation and did not count towards
+the score. After restoration, all eight ordinary tests passed and
+the local clean run killed all seven scored mutations in 105.88 s
+(exit 0). This matches the hosted score of 100%.
+
+## Advisory mobile startup measurements
+
+Lighthouse CI 0.18.0 ran Lighthouse 13.9.0 three times on the built lake
+at the repository subpath on localhost. Chromium 158 used software WebGL
+and Lighthouse simulated mobile throttling. These local measurements ran
+alongside the mutation audit. The last two runs warned about a slow host CPU.
+
+| Run | Performance score | Largest contentful paint | Total blocking time |
+|---|---:|---:|---:|
+| 1 | 61 | 1.48 s | 8.16 s |
+| 2 | 62 | 1.28 s | 7.60 s |
+| 3 | 61 | 0.91 s | 11.90 s |
+
+The first two final screenshots show a rendered lake with the ready
+message. The third still shows “Preparing the scene…” over an empty
+canvas despite its fast paint time. This run did not capture a ready lake.
+
+After the mutation audit finished, three repeat runs used the same
+settings. All three final screenshots showed the ready lake, and
+Lighthouse returned no run warnings.
+
+| Repeat | Performance score | Largest contentful paint | Total blocking time |
+|---|---:|---:|---:|
+| 1 | 69 | 0.86 s | 3.36 s |
+| 2 | 65 | 0.96 s | 7.43 s |
+| 3 | 70 | 0.84 s | 2.31 s |
+
+Blocking time remained high and variable even after the other job stopped.
+Profile startup and measure time to the first usable frame on a physical
+phone. These paint timings and software-rendered results cannot establish
+real-device responsiveness or frame rate. Raw Lighthouse reports stayed local.

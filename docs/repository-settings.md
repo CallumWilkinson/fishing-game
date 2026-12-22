@@ -12,7 +12,12 @@ claiming it works.
    commit to the pull request. Inspect the **frozen-gates** commit status.
 3. Confirm an ordinary documentation PR passes and a protected change stays
    blocked. A successful scan job alone does not establish the PR verdict.
-4. For a reviewed protected change, apply the **gates-approved** label and
+4. If the approval label is missing, the owner can open the
+   [label list](https://github.com/CallumWilkinson/fishing-game/labels),
+   choose **New label**, enter `gates-approved` and select **Create label**.
+   Creating a label does not apply it to a PR.
+5. For a reviewed protected change, the owner must open **Labels** on the
+   pull request, select **gates-approved** and
    comment `/approve-gates FULL_SHA` with the complete head commit ID.
    Keep these actions under owner control. Rerun the scan and verify that
    editing the branch invalidates approval. Do not approve test defects.
