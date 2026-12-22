@@ -1,7 +1,8 @@
 # Foundations progress
 
-**Milestone 0 is approved and in progress.** Gameplay, deployment and
-autonomous merging remain outside the current installation.
+**Milestone 0 foundation implementation is installed and tested.**
+Gameplay, deployment and routine unattended merging remain outside the
+current installation.
 
 ## Verified on GitHub
 
@@ -94,17 +95,40 @@ No physical device results or gameplay performance claims yet.
   reporting revision. The weekly trigger still needs live verification.
   Automated merging and publishing remain disabled.
 
-## Remaining work
+## Final verification on 23 December 2026
 
-- Recheck the revision, security results and any protected change approval
-  before every merge. Automatic deletion of merged branches was off during
-  the [settings check](repository-settings.md). The shared owner account
-  cannot establish who issued an approval.
-- Confirm approval expiry on GitHub. The offline reporter rejected an
-  outdated approval and removal of the label. Confirm the live scanning
-  rule independently for missing and outdated results. A draft with
-  multiple blockers cannot isolate the reason for a blocked merge.
-- Recheck each PR against the latest main. Verify automatic review,
-  branch deletion and scheduled reports.
-- The licence remains undecided. Keep third-party notices and record
-  asset origins separately. No build has been published.
+- [Final main build](https://github.com/CallumWilkinson/fishing-game/actions/runs/51022727745)
+  passed all 78 tests. The full [audit](foundation-audit.md) records both
+  the fault trials and their recovery results.
+- The [approval expiry trial](https://github.com/CallumWilkinson/fishing-game/pull/7)
+  demonstrated that an owner-approved protected change is rejected after
+  its head changes, even with the other checks green.
+- The ordinary-source scanner trial produced a High CodeQL finding and a
+  separate failed CodeQL verdict despite all other required checks passing.
+  GitHub marked the ready PR blocked. The scanner's unresolved discussion
+  was an additional possible blocker. New heads also lacked previous
+  results. The missing and outdated result trials could not isolate the
+  scanning rule from every other pending check without changing the
+  protections. The restored revision passed CodeQL, Dependency Review and
+  the trusted scan. PR #7 was closed unmerged while its browser job was
+  still running.
+- The scheduled trusted scan ran on main. Automatic deletion of merged
+  branches is enabled. The weekly advisory workflow ran successfully in
+  its PR, but its first weekly scheduled execution is still pending
+  (next expected 29 December). No automatic Codex review has been observed
+  on a ready PR. Independent reviews are recorded separately.
+
+## Remaining owner decisions and limitations
+
+- The public repository has no selected licence. Preserve the existing
+  copyright position until the owner explicitly chooses a licence.
+- Keep publishing disabled until the owner approves a build for Pages.
+- The shared owner account cannot establish who actually issued an approval.
+  Check the exact revision and owner approval immediately before merging.
+  Do not treat a stale success as authority.
+- The missing and outdated CodeQL rule has not been isolated independently
+  from other required checks. Do not claim every possible bypass has been
+  excluded. Keep routine unattended merges disabled.
+- Real-phone performance and gameplay coverage belong to later milestones.
+  The owner will test the first playable version on their own phone.
+- Await the owner's approval of Milestone 1 before beginning simulation work.

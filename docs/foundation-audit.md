@@ -272,3 +272,38 @@ lockfiles. The weekly trigger can only be verified after installation.
 The timing results remain advisory. Local software rendering varied from
 4.01 to 8.36 seconds of blocking time in this run, with two slow CPU
 warnings. A physical phone still needs testing.
+
+## Live approval and scanner verification on 23 December 2026
+
+The disposable [PR #7](https://github.com/CallumWilkinson/fishing-game/pull/7)
+targeted the final installed foundation, `eb1bbf3`. The trusted scan ran
+from that main revision. No trial code or protected audit marker was merged.
+
+| Trial | Observed evidence |
+|---|---|
+| Owner approval | The owner labelled the PR and approved exact head `62dc415`. The [trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51026049227) posted success for that revision. [All foundation jobs](https://github.com/CallumWilkinson/fishing-game/actions/runs/51025414500) passed. |
+| Approval expiry | One harmless change to the protected marker advanced the head to `e68a3f6`. The existing approval was unchanged. The [trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51119592943/attempts/2) posted failure for the new head while the [foundation jobs](https://github.com/CallumWilkinson/fishing-game/actions/runs/51145836609) and separate CodeQL verdict passed. |
+| Missing and outdated scan | Immediately after updating the head to `e68a3f6` and later `0fbd16c`, neither head had any check runs or commit statuses. The previous revision's results did not transfer. CodeQL then queued its own check for the new head. The earlier draft #5 also returned a neutral missing-configuration result. |
+| Above-threshold scanner result | `0fbd16c` replaced the protected marker with a small, inert scanner example in ordinary source. It used only a fixed string and did not write to a DOM sink. The [trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51119592943/attempts/3), [foundation jobs and aggregate](https://github.com/CallumWilkinson/fishing-game/actions/runs/51146561984) and Dependency Review passed. The [separate CodeQL verdict](https://github.com/CallumWilkinson/fishing-game/runs/157956236489) failed with one High finding. After removing draft status, GitHub returned blocked while the other required checks were green. |
+
+GitHub also opened a CodeQL review discussion for the High finding.
+Required conversation resolution was therefore another possible blocker
+in the ready PR. Missing and outdated results were observed before other
+jobs finished, so these observations do not isolate the scanning rule
+from every other blocker. The active ruleset requires current CodeQL
+results and blocks High or higher security alerts. No failing PR was
+merged, no rule was relaxed and no actual merge was attempted on a bad PR.
+
+The final installed [main build](https://github.com/CallumWilkinson/fishing-game/actions/runs/51022727745)
+passed the 19 Node guard, eight Vitest and 51 browser tests. It reached
+100% fixture line/branch coverage and killed all seven scored mutants.
+These are test-fixture figures only. The main branch remains protected.
+
+The clean restoration `ff87289` removed both trial files and left only
+one temporary Markdown file relative to main. The
+[separate CodeQL verdict](https://github.com/CallumWilkinson/fishing-game/runs/157958289412),
+both analysis jobs, Dependency Review and the trusted scan passed. The
+scanner discussion was resolved after the example was removed. The
+[browser workflow](https://github.com/CallumWilkinson/fishing-game/actions/runs/51147106820)
+was still installing Chromium when the draft was closed unmerged.
+The source tree is identical to the passing main source tree.
