@@ -31,5 +31,5 @@ npm run budgets
 npm test -- --coverage --reporter=default --reporter=json --outputFile.json=reports/unit.json
 npm run mutation
 PLAYWRIGHT_JSON_OUTPUT_FILE=reports/browser.json npm run test:browser -- --reporter=list,json
-node scripts/check-suites.mjs
+npm run check:suites
 npm audit

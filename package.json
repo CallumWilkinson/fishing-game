@@ -17,6 +17,7 @@
     "unused": "knip",
     "budgets": "node scripts/check-downloads.mjs",
     "assets": "node scripts/check-assets.mjs",
+    "check:suites": "node scripts/check-suites.mjs",
     "mutation": "stryker run && node scripts/check-mutations.mjs"
   },
   "dependencies": {
