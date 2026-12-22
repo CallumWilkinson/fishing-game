@@ -33,3 +33,4 @@ npm run mutation
 PLAYWRIGHT_JSON_OUTPUT_FILE=reports/browser.json npm run test:browser -- --reporter=list,json
 npm run check:suites
 npm audit
+npm audit --prefix tools/lighthouse

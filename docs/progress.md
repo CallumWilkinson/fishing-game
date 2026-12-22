@@ -73,8 +73,25 @@ No physical device results or gameplay performance claims yet.
   showed that tests passing only on retry, vulnerable lockfile metadata and invalid
   title edits stop the required jobs. A High finding failed the separate
   CodeQL verdict even when the build and analysis jobs were green.
-- [PR #6](https://github.com/CallumWilkinson/fishing-game/pull/6) proposes
-  weekly advisory reporting. It produced three startup reports in CI.
+- The clean restoration of the disposable audit PR passed all required
+  foundation jobs and the separate CodeQL verdict. [PR #5](https://github.com/CallumWilkinson/fishing-game/pull/5)
+  was closed without merging.
+
+## Specification and reporting installed
+
+- The owner approved [PR #4](https://github.com/CallumWilkinson/fishing-game/pull/4).
+  Its specification merged as `cb4fe60`, and the
+  [main build](https://github.com/CallumWilkinson/fishing-game/actions/runs/51008636159)
+  passed.
+- The owner approved [PR #6](https://github.com/CallumWilkinson/fishing-game/pull/6)
+  at `5f7728f`. Its [reporting job](https://github.com/CallumWilkinson/fishing-game/actions/runs/51008844675)
+  collected three startup reports. The [foundation jobs](https://github.com/CallumWilkinson/fishing-game/actions/runs/51008894358)
+  and separate CodeQL verdict passed.
+- The [trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51021147018)
+  initially rejected the out-of-date base of PR #2. Updating that branch
+  and rerunning the same trusted job resolved the error. PR #6 passed the
+  scan and was squash merged as `5787bbe`. Its tree matches the reviewed
+  reporting revision. The weekly trigger still needs live verification.
   Automated merging and publishing remain disabled.
 
 ## Remaining work
@@ -87,8 +104,7 @@ No physical device results or gameplay performance claims yet.
   outdated approval and removal of the label. Confirm the live scanning
   rule independently for missing and outdated results. A draft with
   multiple blockers cannot isolate the reason for a blocked merge.
-- Install the protected specification and reporting changes only after
-  separate owner approvals. Recheck each PR against the latest main.
-  Verify automatic review, branch deletion and scheduled reports.
+- Recheck each PR against the latest main. Verify automatic review,
+  branch deletion and scheduled reports.
 - The licence remains undecided. Keep third-party notices and record
   asset origins separately. No build has been published.
