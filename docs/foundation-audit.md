@@ -139,3 +139,136 @@ Blocking time remained high and variable even after the other job stopped.
 Profile startup and measure time to the first usable frame on a physical
 phone. These paint timings and software-rendered results cannot establish
 real-device responsiveness or frame rate. Raw Lighthouse reports stayed local.
+
+## Independent audit after the merge
+
+The [main run](https://github.com/CallumWilkinson/fishing-game/actions/runs/50990873502)
+for `24f2af6` took 95 seconds from start to last update. Its Git tree
+`74de5fed53ce8d627c5773848f6fb3422d9554c8` matched the local archive.
+The auditor read the job logs. All 19 Node tests, eight Vitest tests and
+51 browser tests passed. The fixture reached 100% line and branch coverage,
+seven killed mutations and six compile errors. Both CodeQL analyses uploaded
+results and the quality check passed. Dependency Review was skipped on the
+push as specified. [PR #3](https://github.com/CallumWilkinson/fishing-game/pull/3)
+had a successful Dependency Review and a separate CodeQL verdict reporting
+no new alerts. The active [ruleset](https://github.com/CallumWilkinson/fishing-game/rules/30103633)
+listed all three required status checks, CodeQL protection and no bypasses.
+
+All faults below ran in disposable archives. Durations are wall times during
+other local checks. Each fault in the table exited 1 and each clean run
+exited 0. Rows with the same clean and restored times share a baseline.
+
+| Challenge | Observed reason | Clean / fault / restored (s) |
+|---|---|---|
+| Reference an absent module from the HTML page | Vite could not resolve the entry | 3.47 / 1.57 / 4.88 |
+| Add a V8 exclusion | Opt-out guard in the shared script | 0.050 / 0.020 / 0.036 |
+| Disable Stryker in source | Same guard | 0.050 / 0.147 / 0.036 |
+| Add a TypeScript suppression | Same guard | 0.050 / 0.044 / 0.036 |
+| Empty the session test file | Required suite missing | 0.056 / 0.025 / 0.054 |
+
+The auditor ran the original Bash guard sections in isolation. A separate
+offline test called the original status reporter with simulated GitHub
+responses. It posted success to the approved head (47 ms), failure to a new
+head with the previous approval (15 ms), failure after removing the label
+despite a prior success (3 ms), then success after restoration (2 ms).
+These simulated responses cannot establish live GitHub behaviour.
+
+The actual GitHub scans on PR #3 recorded
+[failure](https://github.com/CallumWilkinson/fishing-game/actions/runs/50754334953/job/157371950549)
+and then
+[success](https://github.com/CallumWilkinson/fishing-game/actions/runs/50754334953/job/157420423017)
+on identical head `e66956a` and base `82b960b` after owner approval. The
+[PR run](https://github.com/CallumWilkinson/fishing-game/actions/runs/50975665305)
+reported no newly introduced vulnerable dependencies at Low or higher.
+
+### Browser fault trials after the merge
+
+The local test used Chromium 158.0.8127.0, software WebGL and the 390 × 844
+portrait project on separate localhost ports. The first launch could not
+find Vite on the command path. The auditor fixed the local PATH and
+repeated the trials. The 12 selected tests passed before (86.12 s) and
+after (55.06 s) the faults. They included interrupted storage operations,
+invalid imports, migration, offline restart, accessibility and graphics
+recovery. Each single fault failed the intended assertion with exit 1.
+
+| Fault in the disposable copy | Observed result | Seconds |
+|---|---|---:|
+| Remove the HTML language | axe reported `html-has-lang` | 22.33 |
+| Permit negative clock ticks | An invalid import replaced tick 50 with −1 | 19.24 |
+| Ignore the simulated write abort | Tick 42 replaced tick 14 without an error | 20.29 |
+| Read the current slot during backup recovery | Recovery returned tick 38 instead of 33 | 11.02 |
+| Omit the missing module from the failed-update scenario | The incomplete worker displaced the active version | 18.85 |
+
+These results cover fixtures in an emulated browser. The graphics test
+compares the lake before and after context restoration. The separate
+encounter tests check fish and reward continuity.
+
+### Combined interruption and dependency trials
+
+In a disposable build, the auditor wired the encounter fixture to real
+WebGL loss and restoration events. The extra test harness paused, attempted
+one step while paused, reloaded the fixture and resumed. It checked the
+restored canvas against the original and verified that fish 17, tick 1,
+tension 1 and stamina 19 survived. Two landing attempts across a reload
+left one journal entry and 17 coins. Changing the reloaded fish to 92
+failed the assertion. Clean, fault and restored builds with their portrait
+test took 36.69, 40.86 and 26.67 seconds. The harness ran only in the audit.
+Repeat this check on the actual game once its encounter logic exists.
+
+A separate directory contained only copies of the npm manifest and lockfile.
+With `npm audit --package-lock-only --ignore-scripts`, the baseline passed
+in 8.94 seconds. Adding only metadata for lodash 4.17.20 produced one High
+result in 6.96 seconds (exit 1), including
+[GHSA-35jh-r3h4-6jhm](https://github.com/advisories/GHSA-35jh-r3h4-6jhm).
+Restoring both files yielded zero findings in 9.08 seconds. No package
+was installed or executed. GitHub Dependency Review requires separate
+hosted evidence.
+
+## Hosted checks on 22 December 2026
+
+The [disposable draft #5](https://github.com/CallumWilkinson/fishing-game/pull/5)
+targeted main at `24f2af6`. Each revision started from the same clean
+tree with one isolated trial. None of the deliberate failures belong on
+main. The [specification](https://github.com/CallumWilkinson/fishing-game/actions/runs/51004584999)
+and [documentation](https://github.com/CallumWilkinson/fishing-game/actions/runs/51004685519)
+runs passed the shared jobs on that base before the trials.
+
+| Trial | Expected and observed result |
+|---|---|
+| [Browser retry](https://github.com/CallumWilkinson/fishing-game/actions/runs/51004821284/job/157466353200) at `f4fcb5e` | The three original failures passed on retry. Playwright reported three flaky tests alongside the 51 passing tests. The job and quality-gate failed. GitHub retained the diagnostic traces in artifact 17523538649 (12,262 bytes, five-day retention). |
+| [Advisory comparison](https://github.com/CallumWilkinson/fishing-game/actions/runs/51005170775/job/157467519112) at `6fd8b2e` | Dependency Review identified GHSA-35jh-r3h4-6jhm and other advisories in a nested lockfile. The root dependencies stayed unchanged. The affected package was never installed. Only Dependency Review and the aggregate failed. |
+| [CodeQL result](https://github.com/CallumWilkinson/fishing-game/runs/157468875663) at `71b222c` | An uncalled example escaped only the first quote. The [analysis jobs and quality-gate](https://github.com/CallumWilkinson/fishing-game/actions/runs/51005508017) succeeded, but the separate verdict failed with one High security finding. GitHub reported the PR blocked. |
+
+GitHub initially reported one missing JavaScript/TypeScript configuration
+while the Actions analysis was available on `71b222c`. The neutral result
+could not authorise a merge. The previous revision's clean scan did not
+provide a current verdict. The draft and outstanding file check were
+additional blockers, so the aggregate blocked state cannot prove that
+the scanning rule alone prevented a merge. No merge was attempted.
+
+The browser retry, dependency and static-analysis workflows took 97, 99
+and 105 seconds respectively, from creation to last update. The last
+workflow was green despite the High finding. Checking only the aggregate
+would have missed it.
+
+### Title and report trials
+
+The [title check](https://github.com/CallumWilkinson/fishing-game/actions/runs/51005887376/job/157469893861)
+passed at `e521e1c` after removing the trial files. Editing the PR title
+cancelled that in-progress workflow. The [new title check](https://github.com/CallumWilkinson/fishing-game/actions/runs/51006072041/job/157470695214)
+on the same commit rejected the unprefixed title with exit 3, `type-empty`
+and `subject-empty`. The commits themselves remained conventional.
+After restoration the [same validation step](https://github.com/CallumWilkinson/fishing-game/actions/runs/51006328810/job/157471349741)
+passed again on the identical commit. The [restored workflow](https://github.com/CallumWilkinson/fishing-game/actions/runs/51006328810)
+ran against a single temporary Markdown file with no trial code or packages.
+
+[Advisory reports #6](https://github.com/CallumWilkinson/fishing-game/pull/6)
+at `02a343c` passed the [shared checks](https://github.com/CallumWilkinson/fishing-game/actions/runs/51005790229)
+and a [separate reporting workflow](https://github.com/CallumWilkinson/fishing-game/actions/runs/51005790099).
+The latter completed in 59 seconds. Chrome 158 ran three Lighthouse
+collections and GitHub stored the HTML reports in artifact 17524324254
+(281,735 bytes, 14-day retention). The jobs checked both dependency
+lockfiles. The weekly trigger can only be verified after installation.
+The timing results remain advisory. Local software rendering varied from
+4.01 to 8.36 seconds of blocking time in this run, with two slow CPU
+warnings. A physical phone still needs testing.

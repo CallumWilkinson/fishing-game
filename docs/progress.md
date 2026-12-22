@@ -64,15 +64,31 @@ No physical device results or gameplay performance claims yet.
   and killed all seven scored mutations. npm audit reported no known
   vulnerabilities. Dependency Review runs only on pull requests.
 
+## Audit follow-up
+
+- The [additional audit](foundation-audit.md#independent-audit-after-the-merge)
+  caught twelve deliberate faults in local copies. The WebGL interruption
+  trial kept the same fish and one reward after reloading the encounter.
+- [Hosted trials](foundation-audit.md#hosted-checks-on-22-december-2026)
+  showed that tests passing only on retry, vulnerable lockfile metadata and invalid
+  title edits stop the required jobs. A High finding failed the separate
+  CodeQL verdict even when the build and analysis jobs were green.
+- [PR #6](https://github.com/CallumWilkinson/fishing-game/pull/6) proposes
+  weekly advisory reporting. It produced three startup reports in CI.
+  Automated merging and publishing remain disabled.
+
 ## Remaining work
 
 - Recheck the revision, security results and any protected change approval
   before every merge. Automatic deletion of merged branches was off during
   the [settings check](repository-settings.md). The shared owner account
   cannot establish who issued an approval.
-- Extend the audit to all remaining controls, including hosted security
-  failures, stale results and the advisory reports. Keep automated merging
-  off pending that evidence. Each documentation PR needs its own results
-  against the current main branch.
+- Confirm approval expiry on GitHub. The offline reporter rejected an
+  outdated approval and removal of the label. Confirm the live scanning
+  rule independently for missing and outdated results. A draft with
+  multiple blockers cannot isolate the reason for a blocked merge.
+- Install the protected specification and reporting changes only after
+  separate owner approvals. Recheck each PR against the latest main.
+  Verify automatic review, branch deletion and scheduled reports.
 - The licence remains undecided. Keep third-party notices and record
   asset origins separately. No build has been published.
