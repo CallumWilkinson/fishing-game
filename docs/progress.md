@@ -12,7 +12,7 @@ autonomous merging remain outside the current installation.
   used main at `82b960b`. It passed [ordinary documentation #2](https://github.com/CallumWilkinson/fishing-game/pull/2)
   at `5005e41`, rejected [tooling #3](https://github.com/CallumWilkinson/fishing-game/pull/3)
   at `e66956a` and rejected [specification #4](https://github.com/CallumWilkinson/fishing-game/pull/4)
-  at `df4c2f0`. Neither protected change had owner approval. These verdicts
+  at `df4c2f0`. Neither protected change had owner approval then. These verdicts
   apply only to those commits. A new revision must receive fresh results.
 - [Browser job](https://github.com/CallumWilkinson/fishing-game/actions/runs/50725464217)
   passed at `421cf7c`, including the commit range, title and shared fixture
@@ -52,15 +52,27 @@ No physical device results or gameplay performance claims yet.
   The owner confirmed the merge was blocked. GitHub also returned
   `blocked` for the reopened PR. Approval expiry still needs a live trial.
 
+## Browser foundations on main
+
+- After the owner added the label, the [trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/50754334953/job/157420423017)
+  accepted the unchanged tooling revision `e66956a`. The specification
+  remained blocked. PR #3 was squash merged as [24f2af6](https://github.com/CallumWilkinson/fishing-game/commit/24f2af632cf0a2739794b432e246359131512b74).
+  Its tree matches the independently tested revision.
+- The [main build](https://github.com/CallumWilkinson/fishing-game/actions/runs/50990873502)
+  passed 19 Node, eight Vitest and 51 browser tests. Both CodeQL jobs and
+  quality-gate passed. The fixture reached 100% line and branch coverage
+  and killed all seven scored mutations. npm audit reported no known
+  vulnerabilities. Dependency Review runs only on pull requests.
+
 ## Remaining work
 
-- Recheck the exact revision, security results and owner approval just
-  before merging. Automatic deletion of merged branches was off during
+- Recheck the revision, security results and any protected change approval
+  before every merge. Automatic deletion of merged branches was off during
   the [settings check](repository-settings.md). The shared owner account
   cannot establish who issued an approval.
 - Extend the audit to all remaining controls, including hosted security
   failures, stale results and the advisory reports. Keep automated merging
-  off pending that evidence. Update the documentation branches after the
-  shared workflow reaches main so they can run it too.
+  off pending that evidence. Each documentation PR needs its own results
+  against the current main branch.
 - The licence remains undecided. Keep third-party notices and record
   asset origins separately. No build has been published.
