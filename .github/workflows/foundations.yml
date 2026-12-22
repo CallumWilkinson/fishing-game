@@ -40,9 +40,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          node_modules/.bin/commitlint --strict --from "$BASE_SHA" --to "$HEAD_SHA"
-          printf '%s\n' "$PR_TITLE" | node_modules/.bin/commitlint --strict
+        run: bash scripts/check-messages.sh
       - name: Install Chromium
         run: node_modules/.bin/playwright install --with-deps --only-shell chromium
       - name: Run shared foundation tests
@@ -52,7 +50,9 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: browser-traces
-          path: test-results/**/trace.zip
+          path: |
+            test-results/**/trace.zip
+            test-results/**/*.png
           retention-days: 5
           if-no-files-found: warn
 

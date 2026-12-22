@@ -60,3 +60,15 @@ Two open PRs against main with the same head share a status and are blocked.
 Check for a replacement PR or revoked approval between scans, even when
 GitHub still shows a passing status. Changes to the approved specification,
 agent rules or quality controls require explicit owner approval.
+
+## Code Review Rules
+
+- Check the complete change against the milestone. Call out regressions in
+  mobile controls, accessibility, rendering, offline updates and save integrity.
+- Treat duplicate rewards, lost progress, invalid imports replacing a slot
+  and real time advancing during interruptions as serious correctness issues.
+- Flag tests that cannot fail, hidden opt-outs, changed references or limits,
+  missing suites and unexpected changes to CI permissions. Check both sides
+  of renamed files. Never approve changes to protected files for the owner.
+- Give a concrete failure scenario, its impact and the affected location.
+  Distinguish test fixtures from shipped behaviour and phone measurements.

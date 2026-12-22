@@ -20,6 +20,14 @@ export default defineConfig(
     files: ['src/sim/**/*.ts'],
     rules: {
       'no-restricted-globals': ['error', 'Date', 'performance', 'globalThis', 'window', 'document'],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'Identifier[name="Math"]:not(MemberExpression[computed=false] > Identifier.object)',
+          message: 'Use Math methods directly so simulation randomness stays reproducible.',
+        },
+      ],
       'no-restricted-properties': ['error', { object: 'Math', property: 'random' }],
     },
   },

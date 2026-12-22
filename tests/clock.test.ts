@@ -13,7 +13,7 @@ test('Given_InterruptedSession_When_ReplayingCommands_Then_OnlyActiveStepsCount'
   expect(result).toEqual({ tick: 6, paused: false });
 });
 
-test('Given_PausedClock_When_SavingAndRestoring_Then_NoTimeElapses', () => {
+test('Given_PausedClock_When_SavingAndRestoring_Then_NoTimeElapses', async () => {
   // Given
   const startingTick = fc.integer({ min: 0, max: 1000000 });
   const stepsAway = fc.integer({ min: 1, max: 100 });
@@ -25,7 +25,7 @@ test('Given_PausedClock_When_SavingAndRestoring_Then_NoTimeElapses', () => {
     return restored.clock.tick === tick && restored.clock.paused;
   });
   // Then
-  expect(() => fc.assert(replay, { seed: 1234 })).not.toThrow();
+  await expect(fc.assert(replay, { seed: 1234 })).resolves.toBeUndefined();
 });
 
 test.each([

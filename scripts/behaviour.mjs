@@ -5,6 +5,29 @@ export default {
   create(context) {
     const source = context.sourceCode;
     return {
+      ImportDeclaration(node) {
+        if (!['vitest', '@playwright/test'].includes(node.source.value)) return;
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type !== 'ImportSpecifier' ||
+            specifier.local.name !== specifier.imported.name
+          ) {
+            context.report({
+              node: specifier,
+              message: 'Use named framework imports without aliases.',
+            });
+          }
+        }
+      },
+      Identifier(node) {
+        if (node.name !== 'expect' || node.parent.type === 'ImportSpecifier') return;
+        if (node.parent.type !== 'CallExpression' || node.parent.callee !== node) {
+          context.report({
+            node,
+            message: 'Call expect directly. Aliases and soft assertions are unsupported.',
+          });
+        }
+      },
       CallExpression(node) {
         const callee = node.callee;
         if (node.parent.type === 'CallExpression' && node.parent.callee === node) return;

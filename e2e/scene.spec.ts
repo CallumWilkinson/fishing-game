@@ -66,3 +66,17 @@ async function activate(button: Locator, hasTouch: boolean) {
   if (hasTouch) await button.tap();
   else await button.click();
 }
+
+test('Given_FixedCamera_When_DrawingLake_Then_TheLandscapeMatchesTheReference', async ({
+  page,
+}) => {
+  // Given
+  await page.goto('./');
+  await page.getByText('Scene ready').waitFor();
+  // When
+  // Compare the rendered geometry independently of platform-specific system fonts.
+  await page.addStyleTag({ content: 'header,footer {visibility:hidden;}' });
+  const lake = page.locator('canvas');
+  // Then
+  await expect(lake).toHaveScreenshot('lake.png', { maxDiffPixels: 0 });
+});

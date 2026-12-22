@@ -1,0 +1,19 @@
+[
+  {
+    "files": [
+      "src/render/lake.ts",
+      "e2e/baselines/lake-portrait.png",
+      "e2e/baselines/lake-landscape.png",
+      "e2e/baselines/lake-desktop.png"
+    ],
+    "origin": "Original procedural lake geometry and screenshots of the generated scene",
+    "licence": "project-original",
+    "attribution": "No third-party attribution"
+  },
+  {
+    "files": ["tests/assets/triangle.gltf"],
+    "origin": "Original three-vertex glTF validation fixture",
+    "licence": "project-original",
+    "attribution": "No third-party attribution"
+  }
+]

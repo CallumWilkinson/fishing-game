@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
+  updateSnapshots: 'none',
+  snapshotPathTemplate: '{testDir}/baselines/{arg}-{projectName}{ext}',
   workers: 1,
   forbidOnly: true,
   failOnFlakyTests: true,
