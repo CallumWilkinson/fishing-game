@@ -1,0 +1,116 @@
+name: Browser foundation tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  schedule:
+    - cron: '17 3 * * 2'
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Check the browser fixture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install workflow and secret scanners
+        run: bash scripts/install-ci-tools.sh
+      - name: Install locked packages
+        run: npm ci --ignore-scripts
+      - name: Validate branch commits and the current title
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: bash scripts/check-messages.sh
+      - name: Install Chromium
+        run: node_modules/.bin/playwright install --with-deps --only-shell chromium
+      - name: Run shared foundation tests
+        run: bash scripts/check.sh
+      - name: Retain diagnostic traces
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: browser-traces
+          path: |
+            test-results/**/trace.zip
+            test-results/**/*.png
+          retention-days: 5
+          if-no-files-found: warn
+
+  dependencies:
+    name: Dependency Review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+        with:
+          fail-on-severity: low
+
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # Submit the analysis for this revision.
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  quality:
+    name: quality-gate
+    if: always()
+    needs: [browser, dependencies, codeql]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require every applicable job to pass
+        env:
+          BROWSER: ${{ needs.browser.result }}
+          CODEQL: ${{ needs.codeql.result }}
+          DEPENDENCIES: ${{ needs.dependencies.result }}
+        run: |
+          test "$BROWSER" = success
+          test "$CODEQL" = success
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            test "$DEPENDENCIES" = success
+          else
+            test "$DEPENDENCIES" = skipped
+          fi
