@@ -35,3 +35,8 @@ for (const [scenario, frameworkImport, call, extra] of [
     );
   });
 }
+
+// Static analysis exercise. This example is deliberately never called.
+function escapeQuotes(value) {
+  return value.replace("'", "''");
+}
