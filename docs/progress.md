@@ -8,10 +8,10 @@ autonomous merging remain outside the current installation.
 - [Setup #1](https://github.com/CallumWilkinson/fishing-game/pull/1) merged with
   explicit approval. Independent review caught an unprotected instruction
   path and two PRs sharing one status. Both fixes passed re-review.
-- [File check run](https://github.com/CallumWilkinson/fishing-game/actions/runs/50754334953)
+- [File check run](https://github.com/CallumWilkinson/fishing-game/actions/runs/50953375321/job/157298008447)
   used main at `82b960b`. It passed [ordinary documentation #2](https://github.com/CallumWilkinson/fishing-game/pull/2)
-  at `502cf80`, rejected [tooling #3](https://github.com/CallumWilkinson/fishing-game/pull/3)
-  at `421cf7c` and rejected [specification #4](https://github.com/CallumWilkinson/fishing-game/pull/4)
+  at `5005e41`, rejected [tooling #3](https://github.com/CallumWilkinson/fishing-game/pull/3)
+  at `e66956a` and rejected [specification #4](https://github.com/CallumWilkinson/fishing-game/pull/4)
   at `df4c2f0`. Neither protected change had owner approval. These verdicts
   apply only to those commits. A new revision must receive fresh results.
 - [Browser job](https://github.com/CallumWilkinson/fishing-game/actions/runs/50725464217)
@@ -36,6 +36,14 @@ No physical device results or gameplay performance claims yet.
   completed on `86ff5b9`. It included browser save and offline tests, both
   CodeQL jobs and Dependency Review. A successful job does not prove the
   absence of security alerts. Every new revision needs a fresh result.
+- The [current hosted run](https://github.com/CallumWilkinson/fishing-game/actions/runs/50932856138)
+  at `e66956a` passed all foundation jobs, including 19 Node guard tests,
+  eight Vitest tests and 51 browser tests. CodeQL's
+  [separate verdict](https://github.com/CallumWilkinson/fishing-game/runs/157229643243)
+  reports no new alerts in the changed code. Dependency Review passed.
+  The trusted scan still rejects the protected change pending owner approval.
+  The expected automatic Codex review has not appeared, but the independent
+  reviews and local fault trials are recorded in the audit.
 - The owner supplied an active default-branch ruleset requiring pull requests,
   squash, current checks, resolved discussions and CodeQL protection. It lists
   no bypasses. The file guard rejected the protected files. A live test of

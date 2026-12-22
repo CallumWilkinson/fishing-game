@@ -49,3 +49,54 @@ The first reward trial exposed a bug in how the tests handled promises. Vitest c
 - **Visual comparison.** A local Vite build passed in 1.16 s. The preview servers used isolated ports 4279 and 4289. The auditor temporarily set the canvas opacity to zero in the built HTML. The tracked portrait image stayed unchanged throughout. The test ran at 390 × 844 with software rendering. This does not establish phone performance, landscape coverage or compatibility with the hosted browser.
 
 These tests use a synthetic encounter and emulated browser. They establish local behaviour only. No live settings were changed. Real phone tests are pending.
+
+## Follow-up review of assets and test reports
+
+- An uncompressed triangle passed the first structural check by declaring a compression extension without using it. The updated checker rejected the same model and accepted the five original asset records. It checks references to mesh and texture compression. Real model decoding still needs verification when production models exist.
+- The report checker rejected a missing portrait group and an empty unit suite in isolated reports. It also passed on real results from six browser tests across the three viewports and the eight unit tests.
+- The [first hosted run of the new report checker](https://github.com/CallumWilkinson/fishing-game/actions/runs/50932382992/job/157227923141) stopped at Knip because the new script was called only from Bash. Exposing the same command through npm made both Knip and the checker pass locally without an exclusion.
+- An advisory ESLint run on the fixture source at complexity 15 and nesting depth 4 produced no warnings. The thresholds remain advisory. Lighthouse measurements are outstanding. Production duplication reporting is deferred until there is meaningful gameplay code to compare.
+
+## Final revision fault trials
+
+The independent auditor tested tree `74de5fed53ce8d627c5773848f6fb3422d9554c8`
+(PR #3 at `e66956a`) in a disposable archive. The clean build measured
+130,802 bytes of gzip JavaScript and 131,830 bytes in total. The same
+checker passed before and after the faults (0.169 and 0.422 s).
+
+| Fault | Observed rejection |
+|---|---|
+| JavaScript grows to 340,885 bytes | Oversized startup JavaScript, 0.746 s |
+| Initial download grows to 1,180,406 bytes | First load limit, 0.216 s |
+| Total download grows to 8,520,438 bytes | Total limit, 0.243 s |
+| Remove required asset record | Missing origin/licence, 0.533 s |
+| Invalid glTF | Invalid or empty model, 0.827 s |
+| Empty the clock mutation list | No tested mutations, 0.325 s |
+| Insert a synthetic secret into disposable source | Gitleaks reported one finding, 3.06 s |
+
+Each challenge exited 1. Clean asset, mutation-report and secret scans
+passed before and after. These trials did not alter the proposed PR.
+The full hosted workflow at the same revision passed. The clock reports
+100% line/branch coverage and 100% mutation score (7 killed, 6 rejected by
+the type checker). These figures cover the fixture, not a future game.
+
+The auditor also ran the following isolated challenges against the same
+tree. All clean checks passed before and after.
+
+| Control | Deliberate fault and rejection | Clean / bad / restored runtime |
+|---|---|---|
+| TypeScript | String assigned to number rejected with TS2322 | 15.27 / 9.63 / 11.92 s |
+| Prettier | Incorrect spacing rejected | 11.02 / 6.68 / 10.04 s |
+| Knip | Unreachable source file reported as unused | 51.59 / 6.93 / 4.35 s |
+| Vitest coverage | New untested branch dropped lines to 60% and branches to 66.66%; both required thresholds failed | 41.73 / 8.99 / 6.53 s |
+| Frame limits | Actual test assertion passed synthetic telemetry at 50 draw calls and 50,000 triangles, rejected 51 calls and 50,001 triangles individually | Synthetic telemetry, not a live render |
+
+The coverage challenge recovered to 100% for both lines and branches.
+Hosted CodeQL severity and dependency-advisory failure trials, the actual
+ruleset's merge block and approval withdrawal are still open. Do not
+merge an intentionally bad revision to obtain this evidence.
+
+The isolated weak-test mutation trial generated 13 mutants and passed
+all eight weakened tests on its initial run, but timed out at 105.16 s
+(exit 124) before scoring the mutants. The clean hosted mutation score
+passed. Deliberate rejection below the 80% score is still unverified.
