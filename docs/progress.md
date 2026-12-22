@@ -27,15 +27,29 @@ after context loss in both phone orientations and desktop. The new keyboard
 checks also passed. See [approved budgets](adr/0003-mobile-budgets.md).
 No physical device results or gameplay performance claims yet.
 
+## Independent checks on 22 December 2026
+
+- [Local audit and retests](foundation-audit.md) document the three lint
+  gaps, the false pass in generated tests and the results after corrections.
+  All broken examples stayed in disposable workspaces.
+- [Hosted run at 86ff5b9](https://github.com/CallumWilkinson/fishing-game/actions/runs/50930207583)
+  completed on `86ff5b9`. It included browser save and offline tests, both
+  CodeQL jobs and Dependency Review. A successful job does not prove the
+  absence of security alerts. Every new revision needs a fresh result.
+- The owner supplied an active default-branch ruleset requiring pull requests,
+  squash, current checks, resolved discussions and CodeQL protection. It lists
+  no bypasses. The file guard rejected the protected files. A live test of
+  enforcement and approval expiry is still outstanding.
+
 ## Remaining work
 
-- Engineering must finish save, offline, replay, asset, visual and security
-  checks and confirm the complete pipeline on each proposed revision.
-  Test the advisory reports and investigate any missing integrations.
-- The maintainer must verify [owner settings](repository-settings.md),
-  including actual ruleset enforcement and review access. Test stale checks,
-  approval withdrawal and shared-identity limitations before routine merges.
-- An independent auditor must demonstrate isolated failures and clean
-  reruns for every required gate. Record the results before moving on.
+- Verify the final revision, the CodeQL findings, GitHub review output
+  and all [owner settings](repository-settings.md). Confirm automatic branch
+  cleanup and that an unapproved revision actually cannot merge. The shared
+  owner account cannot prove who issued approval.
+- Extend the audit to all remaining controls, including hosted security
+  failures, stale results and the advisory reports. Keep automated merging
+  off pending that evidence. Update the documentation branches after the
+  shared workflow reaches main so they can run it too.
 - The licence remains undecided. Keep third-party notices and record
   asset origins separately. No build has been published.

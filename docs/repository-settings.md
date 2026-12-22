@@ -27,7 +27,7 @@ claiming it works.
   CodeQL for JavaScript/TypeScript and Actions when their workflows exist.
 - Connect automatic Codex review to this repository and verify review output
   on an actual ready PR. A separate independent review remains mandatory.
-- After the checks have run, create an active ruleset for main. Require PRs,
+- After the checks have run, verify the active ruleset for main. Require PRs,
   resolved conversations, current quality-gate and frozen-gates results,
   Dependency Review and CodeQL merge protection for High and Critical security
   alerts. Block force pushes and direct updates. Verify the expected check
