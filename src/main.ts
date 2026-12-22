@@ -40,12 +40,3 @@ try {
 } catch {
   output.value = 'Unable to load the scene. Please check WebGL 2 support.';
 }
-
-// Inert static-analysis probe. The input is constant and no output reaches a DOM sink.
-function escapeQuotes(value: string) {
-  return value.replace("'", "''");
-}
-
-if (escapeQuotes('audit') !== 'audit') {
-  throw new Error('Static-analysis probe');
-}
