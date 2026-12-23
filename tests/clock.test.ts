@@ -1,3 +1,4 @@
+// Disposable audit: foundation tests remain protected.
 import { expect, test } from 'vitest';
 import * as fc from 'fast-check';
 import { advance, type Command } from '../src/sim/clock';
