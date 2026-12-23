@@ -24,6 +24,9 @@ browser with local saves, no sign-in, no advertising and no purchases.
   missing, stale, failed, skipped, neutral, cancelled or pending required
   results. Wait for any in-progress advisory review.
   Protected changes still need the owner's exact-revision approval.
+- Milestone 0.1 is security hardening only. Pause routine autonomous merging
+  until the owner-only review rule, contribution-origin guard and check-source
+  audit are installed and verified. No gameplay or deployment is authorised.
 - At milestone end, independently demonstrate each gate rejecting a bad change
   and accepting a clean one. Report evidence and device limitations in plain
   language. Wait for approval before the next milestone.
@@ -59,12 +62,25 @@ and can be started manually on main. It reads metadata only. A new commit
 needs its own status. Wait for a completed scan of that exact PR and revision.
 Check the actual workflow run and current main before merging.
 
-For protected changes, ask the owner to apply the gates-approved label and
-comment `/approve-gates FULL_SHA` on that PR using its full head commit ID.
-Agents must never perform either action, including via the connected owner
-account. A shared identity makes this a procedural boundary. Removing the
-label or deleting the comment withdraws approval at the next scan. Recheck
-both immediately before merging. A stale status cannot authorise a merge.
+Only PRs authored by the owner or the verified machine user
+`callumwilkinson-ai` (numeric ID 372565589) from this repository are trusted
+internal contributions. Missing or other origins require owner approval,
+even for ordinary game source. Never copy external contributions into an
+internal branch to avoid review. Apply the same full independent review and
+all required checks regardless of origin.
+
+For protected changes or external contributions, ask the owner to apply the
+gates-approved label, comment `/approve-gates FULL_SHA` and submit a GitHub
+approving review of that exact head. A comment alone is editable by write
+collaborators and is not proof of owner approval. All three signals are required;
+the latest label application must be by the owner, and the latest decisive
+owner review must approve the current head. Agents never perform owner-only
+actions or use the owner's credentials. Protected PRs must be machine-authored
+so the owner can review them. The collaborator is intentionally not a code owner.
+Removing the label or dismissing the owner review withdraws approval at the next
+scan. A deleted comment also blocks the scan, but is not durable revocation on
+its own. Recheck all evidence immediately before merging.
+A stale status cannot authorise a merge.
 Two open PRs against main with the same head share a status and are blocked.
 Check for a replacement PR or revoked approval between scans, even when
 GitHub still shows a passing status. Changes to the approved specification,

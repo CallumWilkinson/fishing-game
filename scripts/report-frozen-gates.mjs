@@ -2,7 +2,11 @@ import { evaluate, groupByHead } from './frozen-gates.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY;
 const mainSha = process.env.GITHUB_SHA;
-const ownerId = Number(process.env.GITHUB_REPOSITORY_OWNER_ID);
+const identities = {
+  ownerId: Number(process.env.GITHUB_REPOSITORY_OWNER_ID),
+  repositoryId: Number(process.env.GITHUB_REPOSITORY_ID),
+  machineId: 372565589, // Verified numeric identity of callumwilkinson-ai.
+};
 const runUrl = process.env.GITHUB_SERVER_URL + '/' + repo + '/actions/runs/' + process.env.GITHUB_RUN_ID;
 
 async function request(path, body) {
@@ -46,14 +50,23 @@ async function inspect(numbers, sha) {
       state = 'failure';
       return;
     }
-    const files = await list(pull + '/files');
+    // Compare immutable commits, not a mutable PR file list. Refuse the
+    // GitHub comparison cap, which could otherwise conceal protected files.
+    const comparison = await request('/compare/' + mainSha + '...' + sha + '?per_page=1');
+    if (comparison.base_commit?.sha !== mainSha || comparison.merge_base_commit?.sha !== mainSha ||
+        !Array.isArray(comparison.files) || comparison.files.length >= 300) {
+      throw new Error('Unverified or truncated revision comparison');
+    }
+    const files = comparison.files;
     const comments = await list('/issues/' + number + '/comments');
+    const reviews = await list(pull + '/reviews');
+    const events = await list('/issues/' + number + '/events');
     const current = await request(pull);
     if (current.state !== 'open' || current.base.ref !== 'main' ||
         current.head.sha !== sha || current.base.sha !== mainSha) {
       throw new Error('PR or base revision changed during inspection');
     }
-    state = evaluate(current, files, comments, ownerId) ? 'success' : 'failure';
+    state = evaluate(current, { files, comments, reviews, events }, identities) ? 'success' : 'failure';
   } finally {
     // Avoid creating a new status every 15 minutes for an unchanged verdict.
     if (previous?.state !== state || previous.description !== description) {
