@@ -18,7 +18,8 @@ claiming it works.
    Creating a label does not apply it to a PR.
 5. For a reviewed protected change, the owner must open **Labels** on the
    pull request, select **gates-approved** and
-   comment `/approve-gates FULL_SHA` with the complete head commit ID.
+   comment `/approve-gates FULL_SHA` with the complete head commit ID, then
+   submit an approving review of that exact revision.
    Keep these actions under owner control. Rerun the scan and verify that
    editing the branch invalidates approval. Do not approve test defects.
 
@@ -41,15 +42,20 @@ claiming it works.
   main. Verify the repository subpath, offline restart and cache updates.
 
 If a control is unavailable or an expected result is missing, record the gap.
-Leave autonomous merging disabled until the live checks are demonstrated.
+Leave autonomous merging disabled until mandatory live checks are demonstrated
+and the protected closeout is merged, main passes and AI credential separation
+is verified. The owner has explicitly
+deferred the additional isolated merge controller; this is not an exception
+to any existing required check or approval.
 
 ## Milestone 0.1: Separate identities and contribution approval
 
 The owner is `CallumWilkinson` (ID 84135636). The verified machine collaborator
 is `callumwilkinson-ai` (ID 372565589). The ChatGPT connection reported the
 machine identity with write access and no administrative access on 23 December
-2026. Confirm all AI integrations are similarly separated, and remove the owner's
-user authorisations without uninstalling the repository's needed GitHub App.
+2026. Before routine autonomous merges resume, confirm all AI integrations are
+similarly separated and remove remaining AI owner-user authorisations without
+uninstalling the repository's needed GitHub App.
 Do not give the machine account administrator access.
 
 1. Install `.github/CODEOWNERS` through a protected PR approved by the owner.
@@ -70,10 +76,13 @@ Do not give the machine account administrator access.
 4. Verify ordinary internal PRs do not need an owner review, protected PRs
    cannot merge without one, and changed revisions lose their approval. Test
    an external PR using a controlled contributor if available.
-5. Complete the check-source audit before resuming autonomous merges. A green
-   GitHub Actions commit status alone is not proof that the designated trusted
-   workflow issued it. Do not add credentials or a new integration without
-   owner approval; never make a credential available to untrusted workflows.
+5. Verify check provenance and completed runs for the current PR and head
+   before every merge. A green status alone is insufficient. The owner deferred
+   additional check-source isolation on 23 December 2026. Reconsider the
+   dedicated GitHub App at Milestone 1 closeout and subsequent closeouts, or
+   earlier before accepting external contributions, public release or if an
+   anomaly occurs. Do not add credentials or a new integration without owner
+   approval; never make credentials available to untrusted workflows.
 
 The scheduled status is commit-scoped, so check the PR number, current head,
 base, owner comment and label immediately before any merge. Account separation
