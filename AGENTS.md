@@ -24,9 +24,21 @@ browser with local saves, no sign-in, no advertising and no purchases.
   missing, stale, failed, skipped, neutral, cancelled or pending required
   results. Wait for any in-progress advisory review.
   Protected changes still need the owner's exact-revision approval.
-- Milestone 0.1 is security hardening only. Pause routine autonomous merging
-  until the owner-only review rule, contribution-origin guard and check-source
-  audit are installed and verified. No gameplay or deployment is authorised.
+- Milestone 0.1 installs separate identities and owner-only approval. The
+  owner deferred an isolated GitHub App or trusted merge controller on
+  23 December 2026. Routine merges may resume only after this protected
+  closeout merges and main passes verification, within separately approved
+  milestones and with every existing merge condition intact. Before routine
+  merges resume, verify Codex and other AI integrations are separated from
+  owner-user authorisations; remove remaining AI access to owner credentials.
+  Use only verified non-owner credentials for automated repository writes.
+  No gameplay or deployment is authorised by this closeout.
+- Reconsider the dedicated GitHub App and unresolved check-source and
+  commit-scoped status limitations at Milestone 1 closeout, and at each later
+  closeout until resolved. Revisit earlier before accepting external
+  contributions, public release or if a protection anomaly occurs. Record the
+  owner's decision after presenting the recommendation, setup effort and costs;
+  do not install an integration or spend without approval.
 - At milestone end, independently demonstrate each gate rejecting a bad change
   and accepting a clean one. Report evidence and device limitations in plain
   language. Wait for approval before the next milestone.
@@ -38,8 +50,8 @@ Missing and outdated CodeQL results were observed, but their merge protection
 could not be isolated from other blockers. This is a one-time acceptance of
 that evidence gap, not a change to any required check or a precedent for
 later audits. See `docs/adr/0004-foundation-audit-acceptance.md`. Routine
-agent-led merging may begin once this decision is installed on main and its
-checks pass. Never treat a partial local check as a complete CI run.
+agent-led merging remains subject to the subsequent Milestone 0.1 closeout
+conditions above. Never treat a partial local check as a complete CI run.
 Report unavailable automatic Codex reviews; independent reviews still apply.
 
 Run the standalone policy tests with `node --test scripts/*.test.mjs` on Node 24.
@@ -60,7 +72,10 @@ score on the simulation. Report real phone results separately from emulation.
 After installation the workflow scans open PRs against main every 15 minutes
 and can be started manually on main. It reads metadata only. A new commit
 needs its own status. Wait for a completed scan of that exact PR and revision.
-Check the actual workflow run and current main before merging.
+Check the actual trusted workflow run, PR number, base, exact head and current
+main before merging. Verify the expected source and actual run evidence for
+every required check, not just the check name or a green badge. The deferred
+controller is a known limitation, not proof of isolated check provenance.
 
 Only PRs authored by the owner or the verified machine user
 `callumwilkinson-ai` (numeric ID 372565589) from this repository are trusted

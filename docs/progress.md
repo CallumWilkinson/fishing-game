@@ -1,9 +1,11 @@
 # Foundations progress
 
-**Milestone 0 is complete upon merge and successful main verification of the
-owner-approved closeout decision.** Gameplay and deployment require separate
-approval. Ordinary agent-led squash merges may then proceed within approved
-milestones, subject to every existing merge condition.
+**Milestone 0 is complete.** The owner-approved closeout merged and main
+passed. Milestone 0.1 adds separate identities and tested owner-only approval.
+Routine agent-led squash merges resume only after the protected Milestone 0.1
+closeout merges, main passes and all AI credential separation is verified,
+within approved milestones and subject to every existing merge condition.
+Gameplay and deployment require separate approval.
 
 ## Verified on GitHub
 
@@ -138,9 +140,10 @@ No physical device results or gameplay performance claims yet.
 - The public repository has no selected licence. Preserve the existing
   copyright position until the owner explicitly chooses a licence.
 - Keep publishing disabled until the owner approves a build for Pages.
-- The shared owner account cannot establish who actually issued an approval.
-  Check the exact revision and owner approval immediately before merging.
-  Do not treat a stale success as authority.
+- The previous shared owner-account limitation is addressed for the verified
+  ChatGPT machine identity by the Milestone 0.1 controls below. Verify other AI
+  integrations separately. Check exact revision and owner approval immediately
+  before merging; do not treat stale success as authority.
 - The missing and outdated CodeQL rule has not been isolated independently
   from other required checks. Do not claim every possible bypass has been
   excluded. The owner accepted this one-time audit-evidence limitation.
@@ -169,6 +172,31 @@ No physical device results or gameplay performance claims yet.
   It also compares immutable commits rather than a mutable PR file list.
   Independent re-review passed the 41 targeted policy tests and reporter syntax.
   Full local checks lack npm dependencies; require the complete hosted suites.
-- Pending: independent review, protected installation, owner settings,
-  separate check-source integrity decision and live rejection/recovery audit.
-  Routine autonomous merges, gameplay and publication remain paused.
+- [PR #10](https://github.com/CallumWilkinson/fishing-game/pull/10) merged as
+  the machine account after the independent review, owner approval and all
+  required hosted checks passed. Main at `1c8d20c0544c54737f72aa5a103b6857aaae829a`
+  passed [post-merge CI](https://github.com/CallumWilkinson/fishing-game/actions/runs/51278040488).
+  The owner enabled code-owner review and stale review dismissal, retaining
+  zero general required approvals. The active ruleset confirmed these settings.
+- Live [ordinary PR #11](https://github.com/CallumWilkinson/fishing-game/pull/11)
+  passed all required checks without owner review. Live
+  [protected PR #12](https://github.com/CallumWilkinson/fishing-game/pull/12)
+  was blocked without approval despite all other required checks passing.
+  The [owner-approved scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51283379784)
+  made that exact revision eligible. A harmless new commit dismissed the review
+  and the [next scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51284542031)
+  rejected the new head. Both test PRs were closed without merging.
+- The external-origin policy has targeted tests; a controlled external PR
+  has not been tested live. Verify all AI credential separation and remove
+  remaining owner-user authorisations for AI before routine merges resume;
+  use only verified non-owner credentials for automated writes.
+- **Owner decision, 23 December 2026:** defer the dedicated GitHub App or
+  equivalent isolated merge controller. Its absence is a residual security
+  limitation, not a waived check. Reconsider at Milestone 1 closeout and each
+  later closeout until resolved, or earlier before accepting external
+  contributions, public release or a protection anomaly. Continue to verify
+  actual workflows, current PR and exact commit evidence before every merge.
+  No existing rule, threshold or owner approval requirement is changed.
+- Pending: protected closeout approval, merge, successful main verification
+  and confirmation of all AI credential separation. Milestone 1 and
+  publication still require separate approval.
