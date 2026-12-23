@@ -16,19 +16,28 @@ browser with local saves, no sign-in, no advertising and no purchases.
 - Never disable a check, lower a budget, skip a test or grant your own exception.
   Only the owner may apply gates-approved after reviewing the exact revision.
   Never use the owner's connected account to apply this label.
-- Before merging, verify the current revision, resolved conversations,
-  independent review and all required checks. Require explicit success from
-  quality-gate, frozen-gates, CodeQL and Dependency Review. Squash only.
+- Routine agent-led squash merges of ordinary changes within an approved
+  milestone are authorised. Before merging, verify the current revision,
+  resolved conversations, independent review and all required checks. Require
+  explicit success from quality-gate, frozen-gates, CodeQL (both analyses and
+  the separate current alert verdict) and Dependency Review. Do not merge
+  missing, stale, failed, skipped, neutral, cancelled or pending required
+  results. Wait for any in-progress advisory review.
+  Protected changes still need the owner's exact-revision approval.
 - At milestone end, independently demonstrate each gate rejecting a bad change
   and accepting a clean one. Report evidence and device limitations in plain
   language. Wait for approval before the next milestone.
 
-## Foundations in progress
+## Foundations closeout
 
-The first PR establishes the trusted policy on main. Its own changes cannot
-prove that policy is enforced. Require explicit owner approval for the initial
-installation. Keep autonomous merges disabled until the live protections have
-been demonstrated. Never treat a partial local check as a complete CI run.
+The owner accepted the Milestone 0 audit evidence on 23 December 2026.
+Missing and outdated CodeQL results were observed, but their merge protection
+could not be isolated from other blockers. This is a one-time acceptance of
+that evidence gap, not a change to any required check or a precedent for
+later audits. See `docs/adr/0004-foundation-audit-acceptance.md`. Routine
+agent-led merging may begin once this decision is installed on main and its
+checks pass. Never treat a partial local check as a complete CI run.
+Report unavailable automatic Codex reviews; independent reviews still apply.
 
 Run the standalone policy tests with `node --test scripts/*.test.mjs` on Node 24.
 Check workflows with actionlint and zizmor. Keep the privileged policy job
