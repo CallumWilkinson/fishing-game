@@ -222,3 +222,28 @@ The change extends suite-execution checks to newly added gameplay suites.
 This policy revision requires exact-head owner approval and successful hosted
 checks before merge. Verify the new behaviour with disposable live PRs
 after installation. No gameplay implementation or publication is authorised.
+
+### Gameplay-test approval refinement verified
+
+- [Protected PR #14](https://github.com/CallumWilkinson/fishing-game/pull/14)
+  merged as `3a1a6fc4331097940ee9dbc43a1597f51f8e97b6` after the
+  independent review, 77 local Node tests, eight Vitest tests and mutation
+  checks, owner approval of the exact revision and all required hosted
+  checks. Automatic Codex review completed without findings for the head.
+  The [post-merge run](https://github.com/CallumWilkinson/fishing-game/actions/runs/51294190141)
+  passed and main remains protected.
+- [Ordinary test PR #15](https://github.com/CallumWilkinson/fishing-game/pull/15)
+  ran nine Vitest tests and 54 browser tests, including the new unit and
+  browser suites in all applicable projects. All required hosted checks
+  passed and GitHub reported a clean merge state without owner approval.
+- [Protected foundation test PR #16](https://github.com/CallumWilkinson/fishing-game/pull/16)
+  passed the other hosted checks but requested owner review and was blocked.
+  The [trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51294921053)
+  on main accepted PR #15's exact revision and rejected PR #16's. Both
+  trials were closed without merging.
+- The gameplay-test policy is active. Ordinary test additions and edits can
+  accompany gameplay within an approved milestone. Deletion, rename,
+  protected paths and semantic weakening still require owner approval.
+  Manual scans were needed because scheduled scans have been irregular.
+  The dedicated merge-controller follow-up remains outstanding. Milestone 1
+  and publishing still need separate approval.
