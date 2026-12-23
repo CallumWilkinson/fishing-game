@@ -247,3 +247,19 @@ after installation. No gameplay implementation or publication is authorised.
   Manual scans were needed because scheduled scans have been irregular.
   The dedicated merge-controller follow-up remains outstanding. Milestone 1
   and publishing still need separate approval.
+
+## Milestone 1: fishing simulation (approved 23 December 2026)
+
+The owner approved the simulation milestone. Public deployment, changes to
+protected controls, and Milestone 2 remain outside that approval.
+
+### Cast, wait and strike
+
+- The fixed-step simulation supports charged casting, aim, one seeded bite
+  delay per cast, an adjustable strike window, misses, immediate small fish
+  catches and large fish hook-up. Actions retain their order within each step.
+- The gameplay suite independently checks the 300–1200 step waiting bounds,
+  full power after 60 steps, valid and expired strike boundaries, two reaction
+  windows, distinct catch identities and replay equivalence across batches.
+- Fight mechanics and interruption restoration are subsequent changes.
+  No gameplay presentation or physical-phone performance is claimed here.
