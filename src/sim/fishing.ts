@@ -1,0 +1,172 @@
+import { advance, type Clock } from './clock';
+
+const castChargeSteps = 60;
+const minimumBiteSteps = 5 * 60;
+const maximumBiteSteps = 20 * 60;
+const randomRange = 2 ** 32;
+
+export type Encounter = 'small' | 'large-common';
+
+type Cast = {
+  readonly id: number;
+  readonly direction: number;
+  // Distance is relative to a fully charged cast (0 to 1).
+  readonly distance: number;
+  readonly releasedAt: number;
+};
+
+type Catch = { readonly id: number; readonly encounter: Encounter };
+
+type Attempt =
+  | { readonly phase: 'idle' }
+  | { readonly phase: 'casting'; readonly startedAt: number }
+  | { readonly phase: 'waiting'; readonly cast: Cast; readonly biteAt: number }
+  | { readonly phase: 'biting'; readonly cast: Cast; readonly expiresAt: number }
+  | { readonly phase: 'fighting'; readonly cast: Cast; readonly hookedAt: number }
+  | { readonly phase: 'missed' | 'caught'; readonly cast: Cast };
+
+export type FishingState = {
+  readonly clock: Clock;
+  readonly randomState: number;
+  readonly encounter: Encounter;
+  readonly strikeWindowSteps: number;
+  readonly direction: number;
+  readonly nextCastId: number;
+  readonly attempt: Attempt;
+  readonly catches: readonly Catch[];
+};
+
+type FishingInput =
+  | { readonly type: 'aim'; readonly direction: number }
+  | { readonly type: 'start-cast' | 'release' | 'strike' };
+
+export type FishingCommand = FishingInput | { readonly type: 'step' };
+
+type FishingEvent =
+  | { readonly type: 'cast'; readonly tick: number; readonly cast: Cast }
+  | { readonly type: 'bite' | 'miss' | 'hooked'; readonly tick: number; readonly castId: number }
+  | { readonly type: 'catch'; readonly tick: number; readonly catch: Catch };
+
+type RecordedInput = { readonly tick: number; readonly input: FishingInput };
+
+type Replay = {
+  readonly state: FishingState;
+  readonly events: readonly FishingEvent[];
+  readonly inputs: readonly RecordedInput[];
+};
+
+export function createFishing(
+  seed: number,
+  encounter: Encounter,
+  strikeWindowSteps = 120,
+): FishingState {
+  if (!Number.isSafeInteger(strikeWindowSteps) || strikeWindowSteps <= 0) {
+    throw new RangeError('The strike window must be a positive whole number of steps.');
+  }
+  return {
+    clock: { tick: 0, paused: false },
+    randomState: seed >>> 0,
+    encounter,
+    strikeWindowSteps,
+    direction: 0,
+    nextCastId: 1,
+    attempt: { phase: 'idle' },
+    catches: [],
+  };
+}
+
+function canStartCast(attempt: Attempt): boolean {
+  return attempt.phase === 'idle' || attempt.phase === 'caught' || attempt.phase === 'missed';
+}
+
+function release(state: FishingState, startedAt: number, events: FishingEvent[]): FishingState {
+  const tick = state.clock.tick;
+  const cast: Cast = {
+    id: state.nextCastId,
+    direction: state.direction,
+    distance: Math.min((tick - startedAt) / castChargeSteps, 1),
+    releasedAt: tick,
+  };
+  // A 32-bit linear congruential generator draws exactly once per release.
+  const randomState = (Math.imul(state.randomState, 1664525) + 1013904223) >>> 0;
+  const biteSteps =
+    minimumBiteSteps +
+    Math.floor((randomState / randomRange) * (maximumBiteSteps - minimumBiteSteps + 1));
+  events.push({ type: 'cast', tick, cast });
+  return {
+    ...state,
+    randomState,
+    nextCastId: state.nextCastId + 1,
+    attempt: { phase: 'waiting', cast, biteAt: tick + biteSteps },
+  };
+}
+
+function step(state: FishingState, events: FishingEvent[]): FishingState {
+  const clock = advance(state.clock, 'step');
+  const { attempt } = state;
+  if (attempt.phase === 'waiting' && clock.tick === attempt.biteAt) {
+    events.push({ type: 'bite', tick: clock.tick, castId: attempt.cast.id });
+    return {
+      ...state,
+      clock,
+      attempt: {
+        phase: 'biting',
+        cast: attempt.cast,
+        expiresAt: clock.tick + state.strikeWindowSteps,
+      },
+    };
+  }
+  if (attempt.phase === 'biting' && clock.tick === attempt.expiresAt) {
+    events.push({ type: 'miss', tick: clock.tick, castId: attempt.cast.id });
+    return { ...state, clock, attempt: { phase: 'missed', cast: attempt.cast } };
+  }
+  return { ...state, clock };
+}
+
+function strike(state: FishingState, cast: Cast, events: FishingEvent[]): FishingState {
+  const tick = state.clock.tick;
+  if (state.encounter === 'large-common') {
+    events.push({ type: 'hooked', tick, castId: cast.id });
+    return { ...state, attempt: { phase: 'fighting', cast, hookedAt: tick } };
+  }
+  const landed: Catch = { id: cast.id, encounter: state.encounter };
+  events.push({ type: 'catch', tick, catch: landed });
+  return {
+    ...state,
+    attempt: { phase: 'caught', cast },
+    catches: [...state.catches, landed],
+  };
+}
+
+function apply(state: FishingState, command: FishingCommand, events: FishingEvent[]): FishingState {
+  const { attempt } = state;
+  switch (command.type) {
+    case 'step':
+      return step(state, events);
+    case 'aim':
+      return canStartCast(attempt) || attempt.phase === 'casting'
+        ? { ...state, direction: command.direction }
+        : state;
+    case 'start-cast':
+      return canStartCast(attempt)
+        ? { ...state, attempt: { phase: 'casting', startedAt: state.clock.tick } }
+        : state;
+    case 'release':
+      return attempt.phase === 'casting' ? release(state, attempt.startedAt, events) : state;
+    case 'strike':
+      return attempt.phase === 'biting' ? strike(state, attempt.cast, events) : state;
+  }
+}
+
+// Commands are ordered, not grouped by timestamp: all actions at a tick retain
+// their original order. A caller can replay this sequence in any batch sizes.
+export function replayFishing(initial: FishingState, commands: readonly FishingCommand[]): Replay {
+  let state = initial;
+  const events: FishingEvent[] = [];
+  const inputs: RecordedInput[] = [];
+  for (const command of commands) {
+    if (command.type !== 'step') inputs.push({ tick: state.clock.tick, input: { ...command } });
+    state = apply(state, command, events);
+  }
+  return { state, events, inputs };
+}
