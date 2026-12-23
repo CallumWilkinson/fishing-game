@@ -1,5 +1,9 @@
-// Only ordinary game source and prose can proceed without owner approval.
-// A new type of tooling stays protected by default during foundations.
+// Allow ordinary game source, prose and dedicated gameplay tests.
+// New tooling, foundation suites and shared test infrastructure stay protected.
+function isGameplayTest(path) {
+  return /^(tests\/gameplay\/[a-z0-9][a-z0-9-]*\.(test|helper)\.ts|e2e\/gameplay\/[a-z0-9][a-z0-9-]*\.(spec|helper)\.ts)$/.test(path);
+}
+
 function requiresApproval(path) {
   const name = path.toLowerCase();
   if (name === 'readme.md') return false;
@@ -7,6 +11,7 @@ function requiresApproval(path) {
   if (name.split('/').some(part => part.startsWith('.'))) return true;
   if (/(^|\/)(agents(\.override)?\.md|[^/]+\.config\.[^/]+)$/.test(name)) return true;
   if (/(^|\/)(__snapshots__|__tests__|__fixtures__|scripts)(\/|$)/.test(name)) return true;
+  if (isGameplayTest(path)) return false;
   if (/\.(test|spec)\.ts$/.test(name)) return true;
   return !/^(docs\/.+\.md|src\/.+\.(ts|css|html))$/.test(name);
 }
@@ -38,7 +43,10 @@ export function evaluate(pr, { files, comments, reviews, events }, { ownerId, re
   const trustedContribution = trustedAuthor && pr.head?.repo?.id === repositoryId;
   const protectedChange = files.some(file =>
     requiresApproval(file.filename) ||
-    (file.previous_filename && requiresApproval(file.previous_filename))
+    // Renaming or deleting a gameplay test requires the owner, even if the
+    // destination is ordinary source. Unknown statuses are protected too.
+    (isGameplayTest(file.filename) && (!['added', 'modified'].includes(file.status) || file.previous_filename)) ||
+    (file.previous_filename && (requiresApproval(file.previous_filename) || isGameplayTest(file.previous_filename)))
   );
   if (trustedContribution && !protectedChange) return true;
 

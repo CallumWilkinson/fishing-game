@@ -31,6 +31,29 @@ for (const [scenario, file, allowed] of [
   ['MovedGuard', { filename: 'src/fish.ts', previous_filename: 'SCRIPTS/guard.ts' }, false],
   ['AlternateConfig', { filename: 'src/vitest.config.ts' }, false],
   ['UnknownRootFile', { filename: 'new-tool.conf' }, false],
+  ['NewGameplayUnitTest', { filename: 'tests/gameplay/casting.test.ts', status: 'added' }, true],
+  ['UpdatedGameplayUnitTest', { filename: 'tests/gameplay/casting.test.ts', status: 'modified' }, true],
+  ['NewGameplayBrowserTest', { filename: 'e2e/gameplay/fishing.spec.ts', status: 'added' }, true],
+  ['UpdatedGameplayBrowserTest', { filename: 'e2e/gameplay/fishing.spec.ts', status: 'modified' }, true],
+  ['NewGameplayHelper', { filename: 'tests/gameplay/fishing.helper.ts', status: 'added' }, true],
+  ['UpdatedBrowserHelper', { filename: 'e2e/gameplay/fishing.helper.ts', status: 'modified' }, true],
+  ['RemovedGameplayTest', { filename: 'tests/gameplay/casting.test.ts', status: 'removed' }, false],
+  ['RemovedGameplayHelper', { filename: 'e2e/gameplay/fishing.helper.ts', status: 'removed' }, false],
+  ['UnknownGameplayStatus', { filename: 'tests/gameplay/casting.test.ts' }, false],
+  ['UnexpectedGameplayStatus', { filename: 'tests/gameplay/casting.test.ts', status: 'changed' }, false],
+  ['RenamedGameplayTest', { filename: 'tests/gameplay/aim.test.ts', previous_filename: 'tests/gameplay/casting.test.ts', status: 'renamed' }, false],
+  ['MovedGameplayTestToSource', { filename: 'src/sim/casting.ts', previous_filename: 'tests/gameplay/casting.test.ts', status: 'renamed' }, false],
+  ['MovedFoundationTest', { filename: 'tests/gameplay/clock.test.ts', previous_filename: 'tests/clock.test.ts', status: 'renamed' }, false],
+  ['FoundationUnitTest', { filename: 'tests/clock.test.ts', status: 'modified' }, false],
+  ['FoundationBrowserTest', { filename: 'e2e/scene.spec.ts', status: 'modified' }, false],
+  ['FoundationFixture', { filename: 'e2e/fixture/session.ts', status: 'modified' }, false],
+  ['GameplayConfig', { filename: 'tests/gameplay/vitest.config.test.ts', status: 'added' }, false],
+  ['GameplayHiddenFile', { filename: 'tests/gameplay/.casting.test.ts', status: 'added' }, false],
+  ['GameplayCaseVariant', { filename: 'TESTS/gameplay/casting.test.ts', status: 'added' }, false],
+  ['GameplayNestedPath', { filename: 'tests/gameplay/sub/casting.test.ts', status: 'added' }, false],
+  ['GameplayWrongSuffix', { filename: 'e2e/gameplay/fishing.test.ts', status: 'added' }, false],
+  ['VisualBaseline', { filename: 'e2e/baselines/lake-portrait.png', status: 'modified' }, false],
+  ['GameplayUnknownTool', { filename: 'tests/gameplay/setup.ts', status: 'added' }, false],
 ]) {
   test('Given_' + scenario + '_When_CheckingPaths_Then_' + (allowed ? 'Passes' : 'NeedsApproval'), () => {
     // Given
@@ -153,3 +176,23 @@ for (const [scenario, reviews, events, allowed] of [
     assert.equal(result, allowed);
   });
 }
+
+test('Given_ExternalGameplayTest_When_CheckingOrigin_Then_OwnerApprovalRequired', () => {
+  // Given
+  const pr = { ...pull(), user: { id: 7 }, head: { sha: head, repo: { id: 999 } } };
+  const file = { filename: 'tests/gameplay/casting.test.ts', status: 'added' };
+  // When
+  const result = evaluate(pr, { files: [file], comments: [], reviews: [], events: [] }, identities);
+  // Then
+  assert.equal(result, false);
+});
+
+test('Given_OwnerApprovedGameplayTestRemoval_When_CheckingApproval_Then_Passes', () => {
+  // Given
+  const pr = pull([label], 1);
+  const file = { filename: 'tests/gameplay/casting.test.ts', status: 'removed' };
+  // When
+  const result = evaluate(pr, { files: [file], comments: [approval], reviews: [ownerReview], events: [ownerLabelEvent] }, identities);
+  // Then
+  assert.equal(result, true);
+});

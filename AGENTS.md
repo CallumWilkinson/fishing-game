@@ -84,6 +84,27 @@ even for ordinary game source. Never copy external contributions into an
 internal branch to avoid review. Apply the same full independent review and
 all required checks regardless of origin.
 
+Ordinary gameplay tests may be added or modified within approved milestones.
+Put new Vitest suites in `tests/gameplay/<feature>.test.ts` and new Playwright
+suites in `e2e/gameplay/<feature>.spec.ts`. Use lowercase names with letters,
+digits and hyphens, and keep each file directly in its directory. Optional
+shared gameplay helpers in those directories use `<feature>.helper.ts`.
+The trusted guard requires owner approval for removing or renaming these files
+and for changes to foundation suites, their fixtures, baselines, gate scripts,
+configuration and other protected paths. The report check requires every
+discovered gameplay suite to execute successfully, including all three browser
+projects.
+
+An independent reviewer must compare changed tests with the previous behaviour
+and the approved requirements. Require explicit owner approval for removing
+behavioural coverage or weakening an assertion, even when the modified file is
+in an ordinary gameplay path. Renaming individual test cases or refactoring
+assertions is permitted when coverage and strength are preserved. The
+metadata-only guard cannot judge whether an edited assertion is weaker; this
+semantic decision relies on the reviewer and merging agent. Do not merge if
+the difference is unclear until reviewed or approved. Keep tests with their
+features and do not create new paths to bypass review.
+
 For protected changes or external contributions, ask the owner to apply the
 gates-approved label, comment `/approve-gates FULL_SHA` and submit a GitHub
 approving review of that exact head. A comment alone is editable by write

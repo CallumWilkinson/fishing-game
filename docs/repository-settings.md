@@ -87,3 +87,18 @@ Do not give the machine account administrator access.
 The scheduled status is commit-scoped, so check the PR number, current head,
 base, owner comment and label immediately before any merge. Account separation
 does not make a status automatically PR-scoped or eliminate the scan delay.
+
+## Gameplay tests
+
+Keep foundation suites and shared validation infrastructure owner-reviewed.
+Ordinary newly added or modified gameplay suites and helpers in the dedicated
+paths in AGENTS.md may proceed without owner review after the full independent
+review and CI process. The trusted scan still requires owner approval for
+deleting or renaming a gameplay test file, changing a protected path or
+accepting an external contribution. Approval of weaker behavioural coverage
+also requires the owner, and is assessed during independent review. Keep the
+required native code-owner review setting and all existing checks unchanged.
+
+After installation, exercise the trusted guard and native merge requirements
+with a disposable passing gameplay test PR and a protected control PR. Close
+the test PRs without merging. Record current head-specific check evidence.
