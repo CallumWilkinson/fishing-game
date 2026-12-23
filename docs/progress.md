@@ -1,8 +1,9 @@
 # Foundations progress
 
-**Milestone 0 foundation implementation is installed and tested.**
-Gameplay, deployment and routine unattended merging remain outside the
-current installation.
+**Milestone 0 is complete upon merge and successful main verification of the
+owner-approved closeout decision.** Gameplay and deployment require separate
+approval. Ordinary agent-led squash merges may then proceed within approved
+milestones, subject to every existing merge condition.
 
 ## Verified on GitHub
 
@@ -111,12 +112,26 @@ No physical device results or gameplay performance claims yet.
   scanning rule from every other pending check without changing the
   protections. The restored revision passed CodeQL, Dependency Review and
   the trusted scan. PR #7 was closed unmerged while its browser job was
-  still running.
+  still running; the [restored workflow](https://github.com/CallumWilkinson/fishing-game/actions/runs/51147106820)
+  subsequently completed successfully, including the browser job and quality-gate.
 - The scheduled trusted scan ran on main. Automatic deletion of merged
   branches is enabled. The weekly advisory workflow ran successfully in
   its PR, but its first weekly scheduled execution is still pending
   (next expected 29 December). No automatic Codex review has been observed
   on a ready PR. Independent reviews are recorded separately.
+
+## Owner-approved closeout on 23 December 2026
+
+- [Final audit PR #8](https://github.com/CallumWilkinson/fishing-game/pull/8)
+  merged as `ee3cc95`. The [post-merge run](https://github.com/CallumWilkinson/fishing-game/actions/runs/51148513955)
+  passed the browser, CodeQL and quality-gate jobs. Dependency Review was
+  correctly skipped on the main push.
+- The owner accepted the remaining CodeQL audit-evidence gap and authorised
+  routine agent-led merges of ordinary changes after this decision merges and
+  main passes. See [decision 0004](adr/0004-foundation-audit-acceptance.md).
+  No repository settings, security gates, thresholds or owner-approval controls
+  are changed. The live ruleset still requires all three named checks, resolved
+  discussions, current CodeQL protection, squash and no bypasses.
 
 ## Remaining owner decisions and limitations
 
@@ -128,7 +143,9 @@ No physical device results or gameplay performance claims yet.
   Do not treat a stale success as authority.
 - The missing and outdated CodeQL rule has not been isolated independently
   from other required checks. Do not claim every possible bypass has been
-  excluded. Keep routine unattended merges disabled.
+  excluded. The owner accepted this one-time audit-evidence limitation.
+  Verify current per-PR CodeQL results before every merge and revisit if new
+  evidence suggests a protection is failing.
 - Real-phone performance and gameplay coverage belong to later milestones.
   The owner will test the first playable version on their own phone.
 - Await the owner's approval of Milestone 1 before beginning simulation work.
