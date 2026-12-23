@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 bash scripts/check-workflows.sh
-# Each fixture suite must remain present and execute its own cases.
-for suite in scripts/{frozen-gates,behaviour}.test.mjs tests/{clock,session}.test.ts e2e/{scene,recovery}.spec.ts; do
+# Each protected suite must remain present and execute its own cases.
+for suite in scripts/{frozen-gates,behaviour,check-suites}.test.mjs tests/{clock,session}.test.ts e2e/{scene,recovery}.spec.ts; do
   test -s "$suite" || { echo "Missing required suite $suite" >&2; exit 1; }
 done
 mkdir -p reports

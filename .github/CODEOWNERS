@@ -8,6 +8,14 @@
 /src/**/*.css
 /src/**/*.html
 
+# Tests outside these dedicated gameplay paths remain protected.
+*.test.ts @CallumWilkinson
+*.spec.ts @CallumWilkinson
+/tests/gameplay/*.test.ts
+/tests/gameplay/*.helper.ts
+/e2e/gameplay/*.spec.ts
+/e2e/gameplay/*.helper.ts
+
 # The last matching rule wins. Restore owner review for sensitive paths.
 /.github/ @CallumWilkinson
 /docs/spec.md @CallumWilkinson
@@ -20,5 +28,3 @@ AGENTS.override.md @CallumWilkinson
 **/__snapshots__/ @CallumWilkinson
 **/__tests__/ @CallumWilkinson
 **/__fixtures__/ @CallumWilkinson
-*.test.ts @CallumWilkinson
-*.spec.ts @CallumWilkinson

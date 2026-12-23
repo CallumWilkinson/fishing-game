@@ -200,3 +200,25 @@ No physical device results or gameplay performance claims yet.
 - Pending: protected closeout approval, merge, successful main verification
   and confirmation of all AI credential separation. Milestone 1 and
   publication still require separate approval.
+
+## Gameplay-test approval refinement (23 December 2026)
+
+The owner approved preparing a narrower approval policy before Milestone 1.
+PR #13 merged as `334d109821ca057dc24bff5f4c37b68f5852abf9` and its
+[post-merge workflow](https://github.com/CallumWilkinson/fishing-game/actions/runs/51287770377)
+passed. The owner confirmed that ChatGPT and Codex were removed from the
+personal account's authorised GitHub and OAuth apps. The live ChatGPT
+connection was rechecked as the machine user with push access and no admin.
+This is owner-attested private-account evidence. The additional merge
+controller remains deferred and Milestone 0.1 is complete.
+
+The proposed refinement allows adding or modifying dedicated gameplay tests
+with independent review and all existing gates. Foundation suites, test
+infrastructure, configs, baselines, gate scripts and file removal or rename
+remain protected. Weakening behavioural coverage requires owner approval
+based on independent review. The trusted guard uses metadata and cannot
+automatically judge the semantics of an edited assertion.
+The change extends suite-execution checks to newly added gameplay suites.
+This policy revision requires exact-head owner approval and successful hosted
+checks before merge. Verify the new behaviour with disposable live PRs
+after installation. No gameplay implementation or publication is authorised.
