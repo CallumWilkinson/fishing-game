@@ -1,0 +1,24 @@
+# Default to owner review for new or unfamiliar paths.
+* @CallumWilkinson
+
+# Ordinary project documentation and game source may proceed autonomously.
+/README.md
+/docs/**/*.md
+/src/**/*.ts
+/src/**/*.css
+/src/**/*.html
+
+# The last matching rule wins. Restore owner review for sensitive paths.
+/.github/ @CallumWilkinson
+/docs/spec.md @CallumWilkinson
+**/.* @CallumWilkinson
+**/.*/ @CallumWilkinson
+AGENTS.md @CallumWilkinson
+AGENTS.override.md @CallumWilkinson
+*.config.* @CallumWilkinson
+**/scripts/ @CallumWilkinson
+**/__snapshots__/ @CallumWilkinson
+**/__tests__/ @CallumWilkinson
+**/__fixtures__/ @CallumWilkinson
+*.test.ts @CallumWilkinson
+*.spec.ts @CallumWilkinson

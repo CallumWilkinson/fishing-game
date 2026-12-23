@@ -149,3 +149,26 @@ No physical device results or gameplay performance claims yet.
 - Real-phone performance and gameplay coverage belong to later milestones.
   The owner will test the first playable version on their own phone.
 - Await the owner's approval of Milestone 1 before beginning simulation work.
+
+## Milestone 0.1: security hardening in progress (23 December 2026)
+
+- PR #9 merged as `e50db91e1e1b03ab7a194da80e6d1b877d660b1e`; the post-merge
+  foundation run passed. After the temporary visibility change the repository
+  is public again, Protect Main is active with the existing check sources,
+  CodeQL rule, squash-only and no bypasses; the trusted workflow is active.
+- The owner created `callumwilkinson-ai` and invited it as a collaborator.
+  GitHub reports write access without admin privileges for the connected user.
+  Confirm all AI integrations no longer have owner-user authority.
+- The proposed CODEOWNERS and contribution-origin policy require the owner to
+  activate native code-owner reviews after installation. The new local policy
+  tests cover trusted internal PRs, external PRs, missing origin metadata, other
+  identities, revision changes, revoked approval and machine self-approval.
+  The independent review identified editable owner comments and machine-restored
+  labels as insufficient approval evidence. The revision requires a real owner
+  approving review at the current SHA and checks the latest label event actor.
+  It also compares immutable commits rather than a mutable PR file list.
+  Independent re-review passed the 41 targeted policy tests and reporter syntax.
+  Full local checks lack npm dependencies; require the complete hosted suites.
+- Pending: independent review, protected installation, owner settings,
+  separate check-source integrity decision and live rejection/recovery audit.
+  Routine autonomous merges, gameplay and publication remain paused.
