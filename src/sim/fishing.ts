@@ -195,6 +195,7 @@ function strike(state: FishingState, cast: Cast, events: FishingEvent[]): Fishin
 }
 
 function apply(state: FishingState, command: FishingCommand, events: FishingEvent[]): FishingState {
+  if (state.clock.paused) return state;
   const { attempt } = state;
   switch (command.type) {
     case 'step':

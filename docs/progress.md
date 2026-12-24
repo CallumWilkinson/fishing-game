@@ -305,3 +305,8 @@ The independent review found that the successful replay could accept a
 duplicate catch event despite a correct catch ledger. The regression now
 compares the exact complete event sequence, as well as the ledger. The
 second-cast expected bite and hook timing is independently specified.
+
+The subsequent advisory Codex review reproduced state advancement and escape at
+a paused tick. A paused clock now ignores gameplay commands; two regression
+tests reproduce the original failure and verify state and events remain unchanged.
+Explicit pause/resume commands and storage restoration follow in PR 3.

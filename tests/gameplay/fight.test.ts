@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { advance } from '../../src/sim/clock';
 import { advanceFight, type Fight } from '../../src/sim/fight';
 import {
   createFishing,
@@ -101,6 +102,29 @@ test('Given_SameSeededLargeFish_When_AllowingSustainedSlack_Then_EscapesExactlyA
     catches: [],
     events: [{ type: 'escape', tick: 754, castId: 1 }],
   });
+});
+
+test('Given_PausedHookedFish_When_SteppingBeyondEscapeTime_Then_FightAndRandomStateRemainUnchanged', () => {
+  // Given
+  const initial = hook();
+  const paused = { ...initial, clock: advance(initial.clock, 'pause') };
+  // When
+  const result = replayFishing(paused, steps(154));
+  // Then
+  expect(result).toEqual({ state: paused, events: [], inputs: [] });
+});
+
+test('Given_PausedHookedFish_When_ChangingReelAndSteering_Then_GameplayStateRemainsUnchanged', () => {
+  // Given
+  const initial = hook();
+  const paused = { ...initial, clock: advance(initial.clock, 'pause') };
+  // When
+  const result = replayFishing(paused, [
+    { type: 'reel', held: true },
+    { type: 'steer', direction: 1 },
+  ]);
+  // Then
+  expect({ state: result.state, events: result.events }).toEqual({ state: paused, events: [] });
 });
 
 test('Given_SameSeededLargeFish_When_ReelingAndCounterSteering_Then_LandsOnceInTargetTime', () => {
