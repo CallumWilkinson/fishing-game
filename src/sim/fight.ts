@@ -16,7 +16,7 @@ export type Fight = {
 
 type Outcome = 'line-break' | 'escape' | 'caught';
 
-function movement(
+export function movement(
   randomState: number,
   running: boolean,
 ): Pick<Fight, 'running' | 'direction' | 'remainingSteps'> {
