@@ -310,3 +310,50 @@ The subsequent advisory Codex review reproduced state advancement and escape at
 a paused tick. A paused clock now ignores gameplay commands; two regression
 tests reproduce the original failure and verify state and events remain unchanged.
 Explicit pause/resume commands and storage restoration follow in PR 3.
+
+- [PR #19](https://github.com/CallumWilkinson/fishing-game/pull/19) merged as
+  `344675286cd66bf7bde2213472080df823a42882`. The revised
+  [PR run](https://github.com/CallumWilkinson/fishing-game/actions/runs/51473355886)
+  passed 77 policy tests, 50 unit tests, 100% lines and branches, 95.68% mutation
+  score, 51 browser cases, both CodeQL analyses and the separate alert verdict,
+  Dependency Review and both dependency audits. The advisory pause finding
+  was fixed, independently re-reviewed and resolved; the
+  [exact-head trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/51474030005)
+  passed. Main matched the reviewed tree, the branch was deleted, and
+  [post-merge main verification](https://github.com/CallumWilkinson/fishing-game/actions/runs/51478563408)
+  passed.
+
+### Recover an interrupted attempt
+
+Pause and resume are ordered simulation commands. Gameplay commands while
+paused cannot change the tick, fish, random state or catch ledger. A separate
+version-one fishing checkpoint retains the complete simulation state with
+strict structural, range, timing and ledger validation. The existing
+version-one clock save remains unchanged.
+
+The recovery tests use seed 2083511908. The last valid bite step is 719.
+Restore a paused bite after 1500 attempted steps and ten simulated seconds of
+browser time away: the same strike lands at step 719. Pause a large-fish fight
+at step 718, immediately before its direction change. After reload and resume
+the next movement event is still step 719 and the fish lands at step 1004.
+Restore a small catch at step 600 and resume twice: the next small catch at
+step 986 has ID 2, distinct from the original ID 1. The test award ledger
+counts catch events without introducing a game economy.
+
+The protected shared recovery fixture delegates validated clock and fishing
+checkpoints to the same IndexedDB transaction mechanism in separate slots.
+The new gameplay suite runs real page reloads and WebGL context loss/restore
+with the existing lake renderer, and tests invalid imports and aborted writes.
+The original foundation suites and baselines are unchanged. This is test
+storage, not the final player-facing automatic save system. Browser emulation
+does not establish physical phone recovery or performance.
+
+A deterministic fast-check property (seed 41935, 40 generated multi-cast
+sequences) checks an independent active-step and catch-ID model, missed strikes,
+landings, line breaks, escapes and repeated interrupted resumes. Checkpoint
+validation rejects unsupported, partial, contradictory and out-of-range data.
+
+The independent review also reproduced unrepresentable integer timers, an
+impossible cast charge and contradictory first-rest fight values in malformed
+checkpoints. Validation now reserves safe integer headroom, checks charge
+increments against the release step and bounds the fish's first rest.
