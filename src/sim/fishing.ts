@@ -1,4 +1,6 @@
 import { advance, type Clock } from './clock';
+import { advanceFight, startFight, type Fight, type Steering } from './fight';
+import { nextRandom } from './random';
 
 const castChargeSteps = 60;
 const minimumBiteSteps = 5 * 60;
@@ -22,8 +24,13 @@ type Attempt =
   | { readonly phase: 'casting'; readonly startedAt: number }
   | { readonly phase: 'waiting'; readonly cast: Cast; readonly biteAt: number }
   | { readonly phase: 'biting'; readonly cast: Cast; readonly expiresAt: number }
-  | { readonly phase: 'fighting'; readonly cast: Cast; readonly hookedAt: number }
-  | { readonly phase: 'missed' | 'caught'; readonly cast: Cast };
+  | {
+      readonly phase: 'fighting';
+      readonly cast: Cast;
+      readonly hookedAt: number;
+      readonly fight: Fight;
+    }
+  | { readonly phase: 'missed' | 'caught' | 'line-break' | 'escape'; readonly cast: Cast };
 
 export type FishingState = {
   readonly clock: Clock;
@@ -38,13 +45,26 @@ export type FishingState = {
 
 type FishingInput =
   | { readonly type: 'aim'; readonly direction: number }
-  | { readonly type: 'start-cast' | 'release' | 'strike' };
+  | { readonly type: 'start-cast' | 'release' | 'strike' }
+  | { readonly type: 'reel'; readonly held: boolean }
+  | { readonly type: 'steer'; readonly direction: Steering };
 
 export type FishingCommand = FishingInput | { readonly type: 'step' };
 
 type FishingEvent =
   | { readonly type: 'cast'; readonly tick: number; readonly cast: Cast }
-  | { readonly type: 'bite' | 'miss' | 'hooked'; readonly tick: number; readonly castId: number }
+  | {
+      readonly type: 'bite' | 'miss' | 'hooked' | 'line-break' | 'escape';
+      readonly tick: number;
+      readonly castId: number;
+    }
+  | {
+      readonly type: 'movement';
+      readonly tick: number;
+      readonly castId: number;
+      readonly running: boolean;
+      readonly direction: number;
+    }
   | { readonly type: 'catch'; readonly tick: number; readonly catch: Catch };
 
 type RecordedInput = { readonly tick: number; readonly input: FishingInput };
@@ -76,7 +96,13 @@ export function createFishing(
 }
 
 function canStartCast(attempt: Attempt): boolean {
-  return attempt.phase === 'idle' || attempt.phase === 'caught' || attempt.phase === 'missed';
+  return (
+    attempt.phase === 'idle' ||
+    attempt.phase === 'caught' ||
+    attempt.phase === 'missed' ||
+    attempt.phase === 'line-break' ||
+    attempt.phase === 'escape'
+  );
 }
 
 function release(state: FishingState, startedAt: number, events: FishingEvent[]): FishingState {
@@ -88,7 +114,7 @@ function release(state: FishingState, startedAt: number, events: FishingEvent[])
     releasedAt: tick,
   };
   // A 32-bit linear congruential generator draws exactly once per release.
-  const randomState = (Math.imul(state.randomState, 1664525) + 1013904223) >>> 0;
+  const randomState = nextRandom(state.randomState);
   const biteSteps =
     minimumBiteSteps +
     Math.floor((randomState / randomRange) * (maximumBiteSteps - minimumBiteSteps + 1));
@@ -120,22 +146,52 @@ function step(state: FishingState, events: FishingEvent[]): FishingState {
     events.push({ type: 'miss', tick: clock.tick, castId: attempt.cast.id });
     return { ...state, clock, attempt: { phase: 'missed', cast: attempt.cast } };
   }
+  if (attempt.phase === 'fighting') {
+    return fightStep({ ...state, clock }, attempt, events);
+  }
   return { ...state, clock };
+}
+
+function land(state: FishingState, cast: Cast, events: FishingEvent[]): FishingState {
+  const landed: Catch = { id: cast.id, encounter: state.encounter };
+  events.push({ type: 'catch', tick: state.clock.tick, catch: landed });
+  return { ...state, attempt: { phase: 'caught', cast }, catches: [...state.catches, landed] };
+}
+
+function fightStep(
+  state: FishingState,
+  attempt: Extract<Attempt, { phase: 'fighting' }>,
+  events: FishingEvent[],
+): FishingState {
+  const result = advanceFight(attempt.fight, state.randomState);
+  const next = { ...state, randomState: result.randomState };
+  const tick = state.clock.tick;
+  const cast = attempt.cast;
+  if (result.outcome === 'caught') return land(next, cast, events);
+  if (result.outcome) {
+    events.push({ type: result.outcome, tick, castId: cast.id });
+    return { ...next, attempt: { phase: result.outcome, cast } };
+  }
+  if (result.changedMovement) {
+    events.push({
+      type: 'movement',
+      tick,
+      castId: cast.id,
+      running: result.fight.running,
+      direction: result.fight.direction,
+    });
+  }
+  return { ...next, attempt: { ...attempt, fight: result.fight } };
 }
 
 function strike(state: FishingState, cast: Cast, events: FishingEvent[]): FishingState {
   const tick = state.clock.tick;
   if (state.encounter === 'large-common') {
     events.push({ type: 'hooked', tick, castId: cast.id });
-    return { ...state, attempt: { phase: 'fighting', cast, hookedAt: tick } };
+    const { fight, randomState } = startFight(state.randomState);
+    return { ...state, randomState, attempt: { phase: 'fighting', cast, hookedAt: tick, fight } };
   }
-  const landed: Catch = { id: cast.id, encounter: state.encounter };
-  events.push({ type: 'catch', tick, catch: landed });
-  return {
-    ...state,
-    attempt: { phase: 'caught', cast },
-    catches: [...state.catches, landed],
-  };
+  return land(state, cast, events);
 }
 
 function apply(state: FishingState, command: FishingCommand, events: FishingEvent[]): FishingState {
@@ -155,6 +211,17 @@ function apply(state: FishingState, command: FishingCommand, events: FishingEven
       return attempt.phase === 'casting' ? release(state, attempt.startedAt, events) : state;
     case 'strike':
       return attempt.phase === 'biting' ? strike(state, attempt.cast, events) : state;
+    case 'reel':
+      return attempt.phase === 'fighting'
+        ? { ...state, attempt: { ...attempt, fight: { ...attempt.fight, reeling: command.held } } }
+        : state;
+    case 'steer':
+      return attempt.phase === 'fighting'
+        ? {
+            ...state,
+            attempt: { ...attempt, fight: { ...attempt.fight, steering: command.direction } },
+          }
+        : state;
   }
 }
 

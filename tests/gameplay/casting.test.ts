@@ -244,12 +244,24 @@ test('Given_LargeFishBiting_When_StrikingAndTryingToRecast_Then_FightStartsWitho
       phase: 'fighting',
       cast: { id: 1, direction: 10, distance: 0, releasedAt: 0 },
       hookedAt: 600,
+      fight: {
+        distance: 1003,
+        tension: 0,
+        stamina: 240,
+        slackSteps: 86,
+        running: true,
+        direction: -1,
+        remainingSteps: 79,
+        reeling: false,
+        steering: 0,
+      },
     },
     catches: [],
     direction: 10,
     events: [
       { type: 'bite', tick: 600, castId: 1 },
       { type: 'hooked', tick: 600, castId: 1 },
+      { type: 'movement', tick: 719, castId: 1, running: true, direction: -1 },
     ],
   });
 });
