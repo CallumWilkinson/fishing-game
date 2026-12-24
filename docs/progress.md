@@ -263,3 +263,50 @@ protected controls, and Milestone 2 remain outside that approval.
   windows, distinct catch identities and replay equivalence across batches.
 - Fight mechanics and interruption restoration are subsequent changes.
   No gameplay presentation or physical-phone performance is claimed here.
+
+- [PR #18](https://github.com/CallumWilkinson/fishing-game/pull/18) merged as
+  `b6ca69ae49c6c3a23b010b1c6f1068824800132c` after fresh independent review
+  and re-review. The reviewer reproduced a mutable recorded-input defect, which was
+  corrected before merge. The [hosted PR run](https://github.com/CallumWilkinson/fishing-game/actions/runs/51300204049)
+  passed 77 policy tests, 33 unit tests, 51 foundation browser tests and
+  96.61% mutation score. Both CodeQL analyses, the separate alert verdict,
+  Dependency Review and the [trusted exact-head verdict](https://github.com/CallumWilkinson/fishing-game/actions/runs/51300834246)
+  passed. No advisory Codex review was observed. The slower duplicate local
+  mutation run was stopped after hosted verification. The feature branch was
+  deleted and [main passed](https://github.com/CallumWilkinson/fishing-game/actions/runs/51301462393).
+
+### Fight the fish
+
+The large-common encounter uses integer simulation units, seeded alternate
+runs and rests with varying durations and directions, reeling and steering.
+A line break at tension 100 or escape after 120 slack steps takes priority over
+landing. Landing requires empty stamina and distance at most 20 units.
+These values are starting balance measurements, not physical units or final
+phone-playtested tuning.
+
+The same seed (`2083511908`) and hook at active tick 600 produce these replays:
+
+| Player actions | Result | Active fight duration |
+| --- | --- | --- |
+| Hold reel through the run | Line break | 144 steps (2.40 s) |
+| Never reel | Escape | 154 steps (2.57 s) |
+| Reel during rests, release and counter-steer during runs | One catch | 404 steps (6.73 s) |
+
+For the 80-step first run, opposing the fish loses 80 distance units instead
+of 240 when steering with the fish, with identical reel inputs. Six other
+seeded controlled-pressure replays land in 337–404 steps (5.62–6.73 s).
+The tests check exact boundary steps, both simultaneous loss/landing cases,
+replay batching, one award, and clean recasting after a lost fish. The
+existing large-hook test preserves its original behaviour checks while also
+checking the real fish's state and movement. No presentation, storage or
+phone playtest claims are made.
+
+The independent review found that the successful replay could accept a
+duplicate catch event despite a correct catch ledger. The regression now
+compares the exact complete event sequence, as well as the ledger. The
+second-cast expected bite and hook timing is independently specified.
+
+The subsequent advisory Codex review reproduced state advancement and escape at
+a paused tick. A paused clock now ignores gameplay commands; two regression
+tests reproduce the original failure and verify state and events remain unchanged.
+Explicit pause/resume commands and storage restoration follow in PR 3.
