@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { parseSave } from '../../src/save';
+import { installFishingFixture } from '../gameplay/recovery.helper';
 
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
@@ -25,7 +26,10 @@ function read(slot: string, interrupt = false) {
 type Slot = 'one' | 'two';
 
 async function save(slot: Slot, input: unknown, interrupt = false) {
-  const next = parseSave(input);
+  await write(slot, parseSave(input), interrupt);
+}
+
+async function write(slot: string, next: unknown, interrupt: boolean) {
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction('slots', 'readwrite');
     transaction.oncomplete = () => resolve();
@@ -87,4 +91,5 @@ declare global {
   }
 }
 window.fixture = fixture;
+installFishingFixture(read, write);
 document.querySelector('output')!.value = 'Ready';

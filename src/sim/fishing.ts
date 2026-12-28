@@ -2,9 +2,9 @@ import { advance, type Clock } from './clock';
 import { advanceFight, startFight, type Fight, type Steering } from './fight';
 import { nextRandom } from './random';
 
-const castChargeSteps = 60;
-const minimumBiteSteps = 5 * 60;
-const maximumBiteSteps = 20 * 60;
+export const castChargeSteps = 60;
+export const minimumBiteSteps = 5 * 60;
+export const maximumBiteSteps = 20 * 60;
 const randomRange = 2 ** 32;
 
 export type Encounter = 'small' | 'large-common';
@@ -45,7 +45,7 @@ export type FishingState = {
 
 type FishingInput =
   | { readonly type: 'aim'; readonly direction: number }
-  | { readonly type: 'start-cast' | 'release' | 'strike' }
+  | { readonly type: 'start-cast' | 'release' | 'strike' | 'pause' | 'resume' }
   | { readonly type: 'reel'; readonly held: boolean }
   | { readonly type: 'steer'; readonly direction: Steering };
 
@@ -80,8 +80,14 @@ export function createFishing(
   encounter: Encounter,
   strikeWindowSteps = 120,
 ): FishingState {
-  if (!Number.isSafeInteger(strikeWindowSteps) || strikeWindowSteps <= 0) {
-    throw new RangeError('The strike window must be a positive whole number of steps.');
+  if (
+    !Number.isSafeInteger(strikeWindowSteps) ||
+    strikeWindowSteps <= 0 ||
+    strikeWindowSteps > Number.MAX_SAFE_INTEGER - maximumBiteSteps - 1
+  ) {
+    throw new RangeError(
+      'The strike window must be a positive whole number of steps with room for bite timing.',
+    );
   }
   return {
     clock: { tick: 0, paused: false },
@@ -105,6 +111,13 @@ function canStartCast(attempt: Attempt): boolean {
   );
 }
 
+export function biteDelaySteps(randomState: number): number {
+  return (
+    minimumBiteSteps +
+    Math.floor((randomState / randomRange) * (maximumBiteSteps - minimumBiteSteps + 1))
+  );
+}
+
 function release(state: FishingState, startedAt: number, events: FishingEvent[]): FishingState {
   const tick = state.clock.tick;
   const cast: Cast = {
@@ -115,9 +128,7 @@ function release(state: FishingState, startedAt: number, events: FishingEvent[])
   };
   // A 32-bit linear congruential generator draws exactly once per release.
   const randomState = nextRandom(state.randomState);
-  const biteSteps =
-    minimumBiteSteps +
-    Math.floor((randomState / randomRange) * (maximumBiteSteps - minimumBiteSteps + 1));
+  const biteSteps = biteDelaySteps(randomState);
   events.push({ type: 'cast', tick, cast });
   return {
     ...state,
@@ -195,6 +206,9 @@ function strike(state: FishingState, cast: Cast, events: FishingEvent[]): Fishin
 }
 
 function apply(state: FishingState, command: FishingCommand, events: FishingEvent[]): FishingState {
+  if (command.type === 'pause' || command.type === 'resume') {
+    return { ...state, clock: advance(state.clock, command.type) };
+  }
   if (state.clock.paused) return state;
   const { attempt } = state;
   switch (command.type) {
