@@ -7,7 +7,9 @@ claiming it works.
 ## Verify the first installation
 
 1. Open **Actions → Protect quality controls** and choose **Run workflow** on
-   **main**, or wait for the scheduled scan.
+   **main**, wait for the scheduled scan, or request an on-demand scan by
+   editing the open [scan request issue (#27)](https://github.com/CallumWilkinson/fishing-game/issues/27)
+   as the owner or verified machine user.
 2. Open the run log and match the PR number, head commit and current main
    commit to the pull request. Inspect the **frozen-gates** commit status.
 3. Confirm an ordinary documentation PR passes and a protected change stays
@@ -22,6 +24,33 @@ claiming it works.
    submit an approving review of that exact revision.
    Keep these actions under owner control. Rerun the scan and verify that
    editing the branch invalidates approval. Do not approve test defects.
+
+## Verify the on-demand issue trigger
+
+Once the workflow change is installed on main, the owner or verified machine
+user can edit the body of open issue #27, setting its Request field to a new,
+unique UTC timestamp or request ID while preserving the rest of the text.
+The request is an actual body change; posting a comment or changing the title
+alone does not request a scan. Request text is not executed and does not grant
+approval. Keep issue #27 open for future requests.
+
+Verify the following using disposable PRs and close them without merging:
+
+- A body edit of issue #27 by the verified machine user starts the same
+  trusted scan as the scheduled or manual trigger. Confirm the same for the
+  owner.
+- Title-only edits, comment changes, body edits on other issues, edits to
+  a closed issue and edits by an untrusted account must not execute the
+  scan job or interrupt a legitimate scan. Record any unavailable live
+  scenario without granting additional access.
+- Verify the actual run reads main's scripts and checks the current PR
+  metadata. An ordinary PR passes and a protected PR without all three
+  exact-head owner approval signals remains blocked, even when the machine
+  requests the scan.
+- Scheduled and manual scans still work.
+
+Check the exact-head verdict and scan logs before merging; a skipped scan or
+an old successful scan is not evidence of a new verdict.
 
 ## Before routine merges
 

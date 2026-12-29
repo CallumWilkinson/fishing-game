@@ -70,8 +70,13 @@ score on the simulation. Report real phone results separately from emulation.
 ## Trusted file checks
 
 After installation the workflow scans open PRs against main every 15 minutes
-and can be started manually on main. It reads metadata only. A new commit
-needs its own status. Wait for a completed scan of that exact PR and revision.
+and can be started manually on main. The owner or verified machine user may
+also request an on-demand scan by editing the body of the open scan request
+issue ([#27](https://github.com/CallumWilkinson/fishing-game/issues/27)).
+Set its Request field to a unique UTC timestamp or request ID, preserving
+the remaining text. The workflow reads metadata only and a request does not
+grant owner approval. A new commit needs its own status. Wait for a completed
+scan of that exact PR and revision.
 Check the actual trusted workflow run, PR number, base, exact head and current
 main before merging. Verify the expected source and actual run evidence for
 every required check, not just the check name or a green badge. The deferred
