@@ -286,11 +286,11 @@ phone-playtested tuning.
 
 The same seed (`2083511908`) and hook at active tick 600 produce these replays:
 
-| Player actions | Result | Active fight duration |
-| --- | --- | --- |
-| Hold reel through the run | Line break | 144 steps (2.40 s) |
-| Never reel | Escape | 154 steps (2.57 s) |
-| Reel during rests, release and counter-steer during runs | One catch | 404 steps (6.73 s) |
+| Player actions                                           | Result     | Active fight duration |
+| -------------------------------------------------------- | ---------- | --------------------- |
+| Hold reel through the run                                | Line break | 144 steps (2.40 s)    |
+| Never reel                                               | Escape     | 154 steps (2.57 s)    |
+| Reel during rests, release and counter-steer during runs | One catch  | 404 steps (6.73 s)    |
 
 For the 80-step first run, opposing the fish loses 80 distance units instead
 of 240 when steering with the fish, with identical reel inputs. Six other
@@ -357,3 +357,38 @@ The independent review also reproduced unrepresentable integer timers, an
 impossible cast charge and contradictory first-rest fight values in malformed
 checkpoints. Validation now reserves safe integer headroom, checks charge
 increments against the release step and bounds the fish's first rest.
+
+- [PR #20](https://github.com/CallumWilkinson/fishing-game/pull/20) merged as
+  `d09cacf33fa774d23302ae13f7715a3ef0bcbcdb` after exact-head owner approval of
+  the protected recovery fixture and independent review. [Hosted PR run](https://github.com/CallumWilkinson/fishing-game/actions/runs/51484954177)
+  and [main verification](https://github.com/CallumWilkinson/fishing-game/actions/runs/52404718419)
+  passed: 77 policy tests, 98 unit tests, 100% simulation lines and branches,
+  95.21% mutation score, 69 browser cases, both dependency audits, both CodeQL
+  analyses and all applicable required checks. The [exact-head trusted scan](https://github.com/CallumWilkinson/fishing-game/actions/runs/52404528573)
+  accepted the owner-approved revision. Main matched the reviewed tree, the
+  feature branch was deleted, and advisory Codex review completed without findings.
+
+### Milestone 1 acceptance and independent audit
+
+All eight independently executed acceptance replays passed on the merged
+simulation tree. See the [Milestone 1 audit](milestone-1-audit.md) for exact
+inputs and timelines, deliberate gate faults and recovery, follow-up debt,
+and actual hosted evidence. The same hooked fish breaks the line at 2.40 s,
+escapes at 2.57 s, or lands at 6.73 s with controlled reeling and counter-steering.
+Interrupted bite/fight and result restoration reproduced uninterrupted results
+and preserved unique catch rewards. These are simulation and emulated-browser
+results, not a shipped UI, physical phone playtest or production save system.
+
+Both disposable hosted audit PRs (#25 and #26) were closed unmerged after
+rejection and clean recovery. GitHub blocked the docs-only new scanner head
+while results were pending, even though the previous head passed. The owner
+accepted the narrow missing/stale native CodeQL isolation evidence gap on
+29 December 2026 for this milestone only. All mandatory merge gates remain
+unchanged; no later audit or merge is excused. The owner also retained advisory
+Codex reviews alongside independent reviews and deferred a dedicated trusted
+merge controller until Milestone 2 closeout, or sooner before external
+contributions, publication or a protection anomaly.
+
+This evidence record is the final documentation delivery. Milestone 1 is
+formally complete only after this documentation merges and its main verification
+passes. Milestone 2 and publication are not approved.
