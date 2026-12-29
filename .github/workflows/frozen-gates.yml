@@ -4,17 +4,35 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+  issues:
+    types: [edited]
 
 permissions: {}
-
-concurrency:
-  group: frozen-gates
-  cancel-in-progress: false
 
 jobs:
   inspect:
     name: Inspect protected paths
-    if: github.repository == 'CallumWilkinson/fishing-game' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'CallumWilkinson/fishing-game' &&
+      github.ref == 'refs/heads/main' &&
+      (
+        github.event_name == 'schedule' ||
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'issues' &&
+          github.event.issue.number == 27 &&
+          github.event.issue.state == 'open' &&
+          github.event.changes.body &&
+          (
+            github.event.sender.id == 84135636 ||
+            github.event.sender.id == 372565589
+          )
+        )
+      )
+    # Only admitted scan jobs may compete for the shared concurrency group.
+    concurrency:
+      group: frozen-gates
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
