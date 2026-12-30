@@ -10,9 +10,57 @@ on:
 permissions: {}
 
 jobs:
+  request:
+    name: Verify on-demand scan request
+    if: >-
+      github.repository == 'CallumWilkinson/fishing-game' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'issues' &&
+      github.event.action == 'edited' &&
+      github.event.issue.number == 27 &&
+      github.event.issue.state == 'open' &&
+      github.event.changes.body.from &&
+      (
+        github.event.sender.id == 84135636 ||
+        github.event.sender.id == 372565589
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    # Admission is isolated from the privileged scan concurrency group.
+    concurrency:
+      group: frozen-gates-request
+      cancel-in-progress: false
+    permissions: {}
+    outputs:
+      admitted: ${{ steps.request.outputs.admitted }}
+    steps:
+      - name: Check the changed Request field
+        id: request
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+
+          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+
+          function requestId(body) {
+            if (typeof body !== 'string') return null;
+            const fields = body.split(/\r?\n/).map(line => line.trim())
+              .filter(line => line.startsWith('Request:'));
+            if (fields.length !== 1) return null;
+            return fields[0].slice('Request:'.length).trim() || null;
+          }
+
+          const before = requestId(event.changes?.body?.from);
+          const after = requestId(event.issue?.body);
+          const admitted = before !== null && after !== null && before !== after;
+          appendFileSync(process.env.GITHUB_OUTPUT, `admitted=${admitted}\n`);
+          NODE
+
   inspect:
     name: Inspect protected paths
+    needs: request
     if: >-
+      !cancelled() &&
       github.repository == 'CallumWilkinson/fishing-game' &&
       github.ref == 'refs/heads/main' &&
       (
@@ -20,13 +68,8 @@ jobs:
         github.event_name == 'workflow_dispatch' ||
         (
           github.event_name == 'issues' &&
-          github.event.issue.number == 27 &&
-          github.event.issue.state == 'open' &&
-          github.event.changes.body &&
-          (
-            github.event.sender.id == 84135636 ||
-            github.event.sender.id == 372565589
-          )
+          needs.request.result == 'success' &&
+          needs.request.outputs.admitted == 'true'
         )
       )
     # Only admitted scan jobs may compete for the shared concurrency group.
