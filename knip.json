@@ -1,3 +1,3 @@
 {
-  "entry": ["e2e/fixture/session.ts", "e2e/fixture/public/worker.js"]
+  "entry": ["e2e/fixture/session.ts", "e2e/fixture/public/worker.js", "e2e/scene-fixture/main.ts"]
 }

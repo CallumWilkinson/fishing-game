@@ -22,43 +22,44 @@ canvas {
   height: 100%;
   z-index: -1;
 }
-header,
-footer {
-  padding: clamp(1.25rem, 5vmin, 4rem);
-}
 header {
-  color: #173339;
-}
-small {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 1.25rem max(1.25rem, env(safe-area-inset-left));
+  pointer-events: none;
 }
 h1 {
-  margin: 0.25rem 0;
+  display: inline-block;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  color: #fff6df;
+  background: #113139;
+  border-radius: 0.35rem;
   font:
-    500 clamp(2.15rem, 7vmin, 5rem)/1.1 Georgia,
+    500 clamp(1.3rem, 4vmin, 2rem)/1.1 Georgia,
     serif;
 }
 footer {
   position: absolute;
   inset: auto 0 0;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
+  padding: 0.75rem max(1.25rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
   background: linear-gradient(transparent, #06222ae6);
 }
 output {
   padding: 0.45rem 0.7rem;
-  border-radius: 0.4rem;
+  border-radius: 0.35rem;
   background: #113139;
 }
 button {
   min-height: 48px;
   padding: 0.65rem 1rem;
-  border-radius: 3rem;
+  border-radius: 0.35rem;
   border: 0;
   color: #122d35;
   background: #fff6df;

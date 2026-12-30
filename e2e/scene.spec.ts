@@ -1,12 +1,14 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 
+const foundationUrl = 'http://127.0.0.1:4188/fishing-game/';
+
 test('Given_VisibleLake_When_RequestingDetails_Then_TheSceneHasGeometry', async ({
   page,
   hasTouch,
 }) => {
   // Given
-  await page.goto('./');
+  await page.goto(foundationUrl);
   const button = page.getByRole('button', { name: 'Show details' });
   // When
   await activate(button, hasTouch);
@@ -16,7 +18,7 @@ test('Given_VisibleLake_When_RequestingDetails_Then_TheSceneHasGeometry', async 
 
 test('Given_RenderedLake_When_AuditingThePage_Then_NoAccessibilityViolations', async ({ page }) => {
   // Given
-  await page.goto('./');
+  await page.goto(foundationUrl);
   await page.getByText('Scene ready').waitFor();
   // When
   const results = await new AxeBuilder({ page }).analyze();
@@ -26,7 +28,7 @@ test('Given_RenderedLake_When_AuditingThePage_Then_NoAccessibilityViolations', a
 
 test('Given_LostContext_When_RestoringGraphics_Then_TheSceneRendersAgain', async ({ page }) => {
   // Given
-  await page.goto('./');
+  await page.goto(foundationUrl);
   await page.getByText('Scene ready').waitFor();
   const canvas = page.locator('canvas');
   const before = await canvas.screenshot();
@@ -49,7 +51,7 @@ test('Given_LostContext_When_RestoringGraphics_Then_TheSceneRendersAgain', async
 
 test('Given_FixedScene_When_DrawingAFrame_Then_ItFitsMobileBudgets', async ({ page }) => {
   // Given
-  await page.goto('./');
+  await page.goto(foundationUrl);
   await page.getByText('Scene ready').waitFor();
   // When
   await page.keyboard.press('Tab');
@@ -71,7 +73,7 @@ test('Given_FixedCamera_When_DrawingLake_Then_TheLandscapeMatchesTheReference', 
   page,
 }) => {
   // Given
-  await page.goto('./');
+  await page.goto(foundationUrl);
   await page.getByText('Scene ready').waitFor();
   // When
   // Compare the rendered geometry independently of platform-specific system fonts.
