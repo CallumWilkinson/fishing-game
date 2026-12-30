@@ -1,12 +1,12 @@
 import './style.css';
-import { createLake } from './render/lake';
+import { createGreenwood } from './render/greenwood';
 
 const canvas = document.querySelector('canvas')!;
 const output = document.querySelector('output')!;
 const button = document.querySelector('button')!;
 
 function start() {
-  const draw = createLake(canvas);
+  const draw = createGreenwood(canvas);
   let showDetails = false;
   let lost = false;
   function render() {
@@ -14,10 +14,11 @@ function start() {
     const result = draw();
     if (!result) return;
     output.value = showDetails
-      ? `${result.calls} draw call · ${result.triangles} triangles`
+      ? `${result.calls} draw calls · ${result.triangles} triangles`
       : 'Scene ready';
   }
-  canvas.addEventListener('webglcontextlost', () => {
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
     lost = true;
     output.value = 'Restoring graphics…';
   });

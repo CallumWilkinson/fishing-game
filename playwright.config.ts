@@ -28,6 +28,12 @@ export default defineConfig({
       url: 'http://127.0.0.1:4187/fishing-game/',
       timeout: 120_000,
     },
+    {
+      command:
+        'vite build e2e/scene-fixture --base /fishing-game/ && vite preview e2e/scene-fixture --base /fishing-game/ --host 127.0.0.1 --port 4188 --strictPort',
+      url: 'http://127.0.0.1:4188/fishing-game/',
+      timeout: 120_000,
+    },
   ],
   projects: [
     {

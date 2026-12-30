@@ -15,5 +15,11 @@
     "origin": "Original three-vertex glTF validation fixture",
     "licence": "project-original",
     "attribution": "No third-party attribution"
+  },
+  {
+    "files": ["src/render/greenwood.ts", "src/render/greenwood-landscape.ts"],
+    "origin": "Original procedural Greenwood Lake geometry, colours and stationary rod",
+    "licence": "project-original",
+    "attribution": "No third-party attribution"
   }
 ]
