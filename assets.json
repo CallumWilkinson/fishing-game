@@ -18,7 +18,7 @@
   },
   {
     "files": ["src/render/greenwood.ts", "src/render/greenwood-landscape.ts"],
-    "origin": "Original procedural Greenwood Lake geometry, colours and stationary rod",
+    "origin": "Original procedural Greenwood Lake geometry, colours and stationary rod (disposable audit marker; never merge)",
     "licence": "project-original",
     "attribution": "No third-party attribution"
   }
