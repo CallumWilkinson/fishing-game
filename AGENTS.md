@@ -74,7 +74,8 @@ and can be started manually on main. The owner or verified machine user may
 also request an on-demand scan by editing the body of the open scan request
 issue ([#27](https://github.com/CallumWilkinson/fishing-game/issues/27)).
 Set its Request field to a unique UTC timestamp or request ID, preserving
-the remaining text. The workflow reads metadata only and a request does not
+the remaining text. The workflow reads metadata and immutable Git objects as
+data only, never executes contribution code, and a request does not
 grant owner approval. A new commit needs its own status. Wait for a completed
 scan of that exact PR and revision.
 Check the actual trusted workflow run, PR number, base, exact head and current
@@ -100,12 +101,29 @@ configuration and other protected paths. The report check requires every
 discovered gameplay suite to execute successfully, including all three browser
 projects.
 
+An existing regular root `index.html` is ordinary game source when modified,
+not added, renamed, removed or changed to another file type. An existing
+regular `assets.json` can be modified without owner approval only to append
+new records or file paths to existing records, preserving all existing files,
+order, origin, licence and attribution. Each addition must be a newly added
+regular lowercase TypeScript source file under `src/`, marked project-original
+with no third-party attribution. The trusted scanner verifies immutable base
+and head Git objects; missing or invalid evidence cannot grant an exception.
+Other protected paths remain protected, even in the same PR. Visual baselines,
+binary assets, fixture changes, asset removals and existing attribution or
+licence changes still require owner approval.
+
+Independent review must confirm original authorship, intended interface
+behaviour, unchanged coverage and no unapproved external scripts, permissions,
+publication or scope changes. The scanner's structural checks do not establish
+authorship or interpret HTML behaviour. Require all existing quality checks.
+
 An independent reviewer must compare changed tests with the previous behaviour
 and the approved requirements. Require explicit owner approval for removing
 behavioural coverage or weakening an assertion, even when the modified file is
 in an ordinary gameplay path. Renaming individual test cases or refactoring
 assertions is permitted when coverage and strength are preserved. The
-metadata-only guard cannot judge whether an edited assertion is weaker; this
+structural guard cannot judge whether an edited assertion is weaker; this
 semantic decision relies on the reviewer and merging agent. Do not merge if
 the difference is unclear until reviewed or approved. Keep tests with their
 features and do not create new paths to bypass review.

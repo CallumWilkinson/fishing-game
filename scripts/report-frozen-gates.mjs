@@ -1,4 +1,5 @@
 import { evaluate, groupByHead } from './frozen-gates.mjs';
+import { readOrdinaryEdits } from './ordinary-edits.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY;
 const mainSha = process.env.GITHUB_SHA;
@@ -58,6 +59,7 @@ async function inspect(numbers, sha) {
       throw new Error('Unverified or truncated revision comparison');
     }
     const files = comparison.files;
+    const ordinaryEdits = await readOrdinaryEdits(request, mainSha, sha, files);
     const comments = await list('/issues/' + number + '/comments');
     const reviews = await list(pull + '/reviews');
     const events = await list('/issues/' + number + '/events');
@@ -66,7 +68,7 @@ async function inspect(numbers, sha) {
         current.head.sha !== sha || current.base.sha !== mainSha) {
       throw new Error('PR or base revision changed during inspection');
     }
-    state = evaluate(current, { files, comments, reviews, events }, identities) ? 'success' : 'failure';
+    state = evaluate(current, { files, comments, reviews, events, ordinaryEdits }, identities) ? 'success' : 'failure';
   } finally {
     // Avoid creating a new status every 15 minutes for an unchanged verdict.
     if (previous?.state !== state || previous.description !== description) {
