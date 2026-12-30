@@ -1,3 +1,5 @@
+import { isOrdinaryRootEdit } from './ordinary-edits.mjs';
+
 // Allow ordinary game source, prose and dedicated gameplay tests.
 // New tooling, foundation suites and shared test infrastructure stay protected.
 function isGameplayTest(path) {
@@ -26,7 +28,7 @@ export function groupByHead(pulls) {
   return groups;
 }
 
-export function evaluate(pr, { files, comments, reviews, events }, { ownerId, repositoryId, machineId }) {
+export function evaluate(pr, { files, comments, reviews, events, ordinaryEdits = new Set() }, { ownerId, repositoryId, machineId }) {
   if (!Number.isSafeInteger(ownerId) || ownerId <= 0 ||
       !Number.isSafeInteger(repositoryId) || repositoryId <= 0 ||
       !Number.isSafeInteger(machineId) || machineId <= 0 || machineId === ownerId) {
@@ -42,7 +44,7 @@ export function evaluate(pr, { files, comments, reviews, events }, { ownerId, re
   const trustedAuthor = pr.user?.id === ownerId || pr.user?.id === machineId;
   const trustedContribution = trustedAuthor && pr.head?.repo?.id === repositoryId;
   const protectedChange = files.some(file =>
-    requiresApproval(file.filename) ||
+    (requiresApproval(file.filename) && !isOrdinaryRootEdit(file, ordinaryEdits)) ||
     // Renaming or deleting a gameplay test requires the owner, even if the
     // destination is ordinary source. Unknown statuses are protected too.
     (isGameplayTest(file.filename) && (!['added', 'modified'].includes(file.status) || file.previous_filename)) ||
