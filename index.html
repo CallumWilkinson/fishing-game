@@ -14,7 +14,19 @@
       </header>
       <footer>
         <output aria-live="polite">Preparing the scene…</output>
-        <button type="button" hidden>Show details</button>
+        <button id="details-button" type="button" hidden>Show details</button>
+        <span id="preview-time" hidden></span>
+        <details id="settings" hidden>
+          <summary>Settings</summary>
+          <div class="settings-panel">
+            <button id="ambience-button" type="button">Enable ambience</button>
+            <span id="ambience-status" aria-live="polite">Sound off</span>
+            <label for="ambient-volume">Ambient volume</label>
+            <input id="ambient-volume" type="range" min="0" max="100" value="55" />
+            <label><input id="ambient-muted" type="checkbox" /> Mute ambience</label>
+            <label><input id="reduced-motion" type="checkbox" /> Reduced motion</label>
+          </div>
+        </details>
       </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
