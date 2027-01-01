@@ -68,6 +68,19 @@ type Placement = {
   colour: string;
 };
 
+function positionInstance(
+  mesh: InstancedMesh,
+  transform: Object3D,
+  index: number,
+  item: Placement,
+) {
+  transform.position.set(item.x, item.y, item.z);
+  transform.scale.set(item.width, item.height, item.depth);
+  transform.rotation.set(0, item.angle ?? 0, 0);
+  transform.updateMatrix();
+  mesh.setMatrixAt(index, transform.matrix);
+}
+
 function instances(geometry: BufferGeometry, placements: Placement[]) {
   const mesh = new InstancedMesh(
     geometry,
@@ -76,16 +89,45 @@ function instances(geometry: BufferGeometry, placements: Placement[]) {
   );
   const transform = new Object3D();
   for (const [i, item] of placements.entries()) {
-    transform.position.set(item.x, item.y, item.z);
-    transform.scale.set(item.width, item.height, item.depth);
-    transform.rotation.set(0, item.angle ?? 0, 0);
-    transform.updateMatrix();
-    mesh.setMatrixAt(i, transform.matrix);
+    positionInstance(mesh, transform, i, item);
     mesh.setColorAt(i, new Color(item.colour));
   }
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   return mesh;
+}
+
+function animateWind(mesh: InstancedMesh, placements: Placement[], reed = false) {
+  const transform = new Object3D();
+  let lastTime: number | undefined;
+  let lastCount = -1;
+  return (seconds: number, reducedMotion: boolean) => {
+    // NaN is not used as a sentinel: the reduced pose is exactly the authored pose.
+    const time = reducedMotion ? undefined : seconds;
+    if (time === lastTime && mesh.count === lastCount) return;
+    lastTime = time;
+    lastCount = mesh.count;
+    for (let index = 0; index < mesh.count; index++) {
+      const item = placements[index]!;
+      if (time === undefined) {
+        positionInstance(mesh, transform, index, item);
+        continue;
+      }
+      const sway = Math.sin(time * 0.85 + item.x * 0.17 + item.z * 0.13);
+      const bend = sway * (reed ? 0.14 : 0.025);
+      transform.scale.set(item.width, item.height, item.depth);
+      // Account for the rotation around a reed's base. Crowns sway subtly together.
+      transform.position.set(
+        item.x + (Math.sin(bend) * item.height) / 2,
+        item.y + ((Math.cos(bend) - 1) * item.height) / 2,
+        item.z,
+      );
+      transform.rotation.set(0, item.angle ?? 0, -bend);
+      transform.updateMatrix();
+      mesh.setMatrixAt(index, transform.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
 }
 
 function forest(scene: Scene) {
@@ -130,7 +172,10 @@ function forest(scene: Scene) {
   }
   const treeTrunks = instances(new CylinderGeometry(0.65, 1, 1, 5), trunks);
   treeTrunks.name = 'Tree trunks';
-  scene.add(treeTrunks, instances(new ConeGeometry(1, 1, 6), crowns));
+  const treeCrowns = instances(new ConeGeometry(1, 1, 6), crowns);
+  treeCrowns.name = 'Tree crowns';
+  scene.add(treeTrunks, treeCrowns);
+  return animateWind(treeCrowns, crowns);
 }
 
 function stones(scene: Scene) {
@@ -175,7 +220,10 @@ function reeds(scene: Scene) {
       });
     }
   }
-  scene.add(instances(new ConeGeometry(1, 1, 3), blades));
+  const mesh = instances(new ConeGeometry(1, 1, 3), blades);
+  mesh.name = 'Reeds';
+  scene.add(mesh);
+  return animateWind(mesh, blades, true);
 }
 
 function dock(scene: Scene) {
@@ -216,15 +264,21 @@ function dock(scene: Scene) {
       colour: '#71543e',
     });
   }
-  scene.add(instances(new BoxGeometry(1, 1, 1), [...boards, ...supports]));
+  const mesh = instances(new BoxGeometry(1, 1, 1), [...boards, ...supports]);
+  mesh.name = 'Dock';
+  scene.add(mesh);
 }
 
 export function addLandscape(scene: Scene) {
   const terrain = ground();
   terrain.name = 'Terrain';
   scene.add(terrain);
-  forest(scene);
+  const swayTrees = forest(scene);
   stones(scene);
-  reeds(scene);
+  const swayReeds = reeds(scene);
   dock(scene);
+  return (seconds: number, reducedMotion: boolean) => {
+    swayTrees(seconds, reducedMotion);
+    swayReeds(seconds, reducedMotion);
+  };
 }

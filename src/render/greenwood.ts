@@ -1,61 +1,24 @@
 import {
   AmbientLight,
-  BackSide,
-  Color,
   CylinderGeometry,
   DirectionalLight,
-  Float32BufferAttribute,
   Fog,
+  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
   PerspectiveCamera,
-  PlaneGeometry,
   Quaternion,
   Scene,
   SphereGeometry,
   Vector3,
   WebGLRenderer,
+  type BufferGeometry,
+  type Material,
 } from 'three';
 import { addLandscape } from './greenwood-landscape';
-
-function sky() {
-  const geometry = new SphereGeometry(140, 40, 24);
-  const positions = geometry.getAttribute('position');
-  const horizon = new Color('#f2dfbe');
-  const zenith = new Color('#719ab7');
-  const colours: number[] = [];
-  for (let i = 0; i < positions.count; i++) {
-    const height = Math.max(0, positions.getY(i) / 140);
-    const colour = horizon.clone().lerp(zenith, Math.sqrt(height));
-    colours.push(colour.r, colour.g, colour.b);
-  }
-  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
-  return new Mesh(
-    geometry,
-    new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }),
-  );
-}
-
-function water() {
-  const geometry = new PlaneGeometry(150, 142, 40, 36);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, 0.018, -45);
-  const positions = geometry.getAttribute('position');
-  const colours: number[] = [];
-  const near = new Color('#306d71');
-  const far = new Color('#83b0ac');
-  const tint = new Color('#c1cdb8');
-  for (let i = 0; i < positions.count; i++) {
-    const x = positions.getX(i);
-    const z = positions.getZ(i);
-    const colour = near.clone().lerp(far, Math.min(1, Math.max(0, (-z + 5) / 95)));
-    colour.lerp(tint, Math.abs(Math.sin(z * 1.45 + Math.sin(x * 0.65))) * 0.12);
-    colours.push(colour.r, colour.g, colour.b);
-  }
-  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
-  return new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true }));
-}
+import { createDaylight } from './greenwood-light';
+import { createSky, createWater } from './greenwood-surfaces';
 
 // The stationary rod is an original visual reference, not a fishing mechanic.
 function rodSegment(start: Vector3, end: Vector3, radius: number, colour: string) {
@@ -83,38 +46,108 @@ function addRod(camera: PerspectiveCamera) {
   );
 }
 
-export function createGreenwood(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true });
+export function createGreenwoodWorld() {
   const scene = new Scene();
-  scene.fog = new Fog('#e0d8bb', 36, 125);
+  const fog = new Fog('#e0d8bb', 36, 125);
+  scene.fog = fog;
   const camera = new PerspectiveCamera(58, 1, 0.05, 180);
   camera.position.set(0, 2.1, 6.7);
   camera.lookAt(0, -0.75, -15);
-  scene.add(camera, sky(), water(), new AmbientLight('#e3edff', 1.35));
+  const sky = createSky();
+  const water = createWater();
+  const ambient = new AmbientLight('#e3edff', 1.35);
   const sun = new DirectionalLight('#ffdfb5', 1.75);
-  sun.position.set(-35, 24, -20);
-  scene.add(sun);
-  const sunDisc = new Mesh(
+  const disc = new Mesh(
     new SphereGeometry(3.3, 20, 12),
     new MeshBasicMaterial({ color: '#fff5cd', fog: false }),
   );
-  sunDisc.position.set(-22, 19, -123);
-  scene.add(sunDisc);
-  addLandscape(scene);
+  sun.name = 'Daylight';
+  disc.name = 'Sky disc';
+  scene.add(camera, sky.mesh, water.mesh, ambient, sun, disc);
+  const wind = addLandscape(scene);
   addRod(camera);
+  const daylight = createDaylight();
+  let disposed = false;
+
+  function update(seconds: number, reducedMotion: boolean) {
+    const light = daylight(seconds);
+    sky.uniforms.horizon.value.copy(light.horizon);
+    sky.uniforms.zenith.value.copy(light.zenith);
+    fog.color.copy(light.horizon);
+    water.uniforms.nearColour.value.copy(light.lakeNear);
+    water.uniforms.farColour.value.copy(light.lakeFar);
+    water.uniforms.reflectionColour.value.copy(light.reflection);
+    water.uniforms.reflectionX.value = light.discX;
+    water.uniforms.time.value = reducedMotion ? 0 : seconds;
+    water.uniforms.amplitude.value = reducedMotion ? 0 : 0.012;
+    ambient.color.copy(light.ambient);
+    ambient.intensity = light.ambientIntensity;
+    sun.color.copy(light.sun);
+    sun.intensity = light.sunIntensity;
+    sun.position.set(light.discX, light.discY, -20);
+    disc.material.color.copy(light.disc);
+    disc.position.set(light.discX, light.discY, -123);
+    wind(seconds, reducedMotion);
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    const geometries = new Set<BufferGeometry>();
+    const materials = new Set<Material>();
+    scene.traverse((object) => {
+      if (!(object instanceof Mesh)) return;
+      geometries.add(object.geometry as BufferGeometry);
+      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+        materials.add(material as Material);
+      }
+      if (object instanceof InstancedMesh) object.dispose();
+    });
+    for (const geometry of geometries) geometry.dispose();
+    for (const material of materials) material.dispose();
+  }
+
+  update(0, false);
+  return { scene, camera, update, dispose };
+}
+
+export function createGreenwood(canvas: HTMLCanvasElement) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true });
+  const world = createGreenwoodWorld();
+  let previousWidth = 0;
+  let previousHeight = 0;
+  let previousRatio = 0;
 
   // Reset once for the entire frame, including future additional rendering passes.
   renderer.info.autoReset = false;
-  return () => {
+  function draw(seconds: number, reducedMotion: boolean) {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!height || !width) return;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-    renderer.setSize(width, height, false);
+    const ratio = Math.min(devicePixelRatio, 1.5);
+    if (width !== previousWidth || height !== previousHeight || ratio !== previousRatio) {
+      world.camera.aspect = width / height;
+      world.camera.updateProjectionMatrix();
+      if (ratio !== previousRatio) renderer.setPixelRatio(ratio);
+      renderer.setSize(width, height, false);
+      previousWidth = width;
+      previousHeight = height;
+      previousRatio = ratio;
+    }
+    world.update(seconds, reducedMotion);
     renderer.info.reset();
-    renderer.render(scene, camera);
+    renderer.render(world.scene, world.camera);
     const { calls, triangles } = renderer.info.render;
     return { calls, triangles };
-  };
+  }
+
+  function invalidateSize() {
+    previousWidth = previousHeight = previousRatio = 0;
+  }
+
+  function dispose() {
+    world.dispose();
+    renderer.dispose();
+  }
+
+  return { draw, invalidateSize, dispose };
 }

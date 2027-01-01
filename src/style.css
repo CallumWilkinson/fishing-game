@@ -71,3 +71,67 @@ button:focus-visible {
   outline: 3px solid white;
   outline-offset: 5px;
 }
+
+[hidden] {
+  display: none !important;
+}
+#preview-time {
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.35rem;
+  background: #113139;
+  font-variant-numeric: tabular-nums;
+}
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.65rem 1rem;
+  border-radius: 0.35rem;
+  background: #fff6df;
+  color: #122d35;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+summary::after {
+  content: '▾';
+  margin-left: 0.65rem;
+}
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff6df;
+  outline-offset: 3px;
+}
+.settings-panel {
+  position: absolute;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: 100%;
+  width: min(20rem, calc(100vw - 2.5rem));
+  max-height: 60dvh;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #113139;
+  color: #fff6df;
+  border: 1px solid #648481;
+  border-radius: 0.5rem;
+}
+.settings-panel label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.25rem;
+}
+.settings-panel input {
+  accent-color: #f2c46e;
+}
+.settings-panel input[type='range'] {
+  width: 100%;
+  min-height: 32px;
+}
+.settings-panel input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+}

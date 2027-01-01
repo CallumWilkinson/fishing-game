@@ -17,8 +17,19 @@
     "attribution": "No third-party attribution"
   },
   {
-    "files": ["src/render/greenwood.ts", "src/render/greenwood-landscape.ts"],
+    "files": [
+      "src/render/greenwood.ts",
+      "src/render/greenwood-landscape.ts",
+      "src/render/greenwood-light.ts",
+      "src/render/greenwood-surfaces.ts"
+    ],
     "origin": "Original procedural Greenwood Lake geometry, colours and stationary rod",
+    "licence": "project-original",
+    "attribution": "No third-party attribution"
+  },
+  {
+    "files": ["src/environment/lake-audio.ts"],
+    "origin": "Original synthesized water, wind and sparse wildlife ambience, generated in Web Audio",
     "licence": "project-original",
     "attribution": "No third-party attribution"
   }

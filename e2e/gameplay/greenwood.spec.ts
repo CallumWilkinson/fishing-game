@@ -6,7 +6,7 @@ test('Given_Greenwood_When_RequestingRenderDetails_Then_RealGeometryFitsMobileBu
   hasTouch,
 }, testInfo) => {
   // Given
-  await page.goto('./');
+  await page.goto('./?previewTime=0');
   await page.getByText('Scene ready').waitFor();
   await page.screenshot({ path: testInfo.outputPath('greenwood-preview.png') });
   const details = page.getByRole('button', { name: 'Show details' });
@@ -25,7 +25,7 @@ test('Given_Greenwood_When_AuditingTheProductionPage_Then_NoAccessibilityViolati
   page,
 }) => {
   // Given
-  await page.goto('./');
+  await page.goto('./?previewTime=0');
   await page.getByText('Scene ready').waitFor();
   // When
   const result = await new AxeBuilder({ page }).analyze();
@@ -37,7 +37,7 @@ test('Given_Greenwood_When_RestoringLostGraphics_Then_TheIdenticalSceneIsRendere
   page,
 }) => {
   // Given
-  await page.goto('./');
+  await page.goto('./?previewTime=0');
   await page.getByText('Scene ready').waitFor();
   const canvas = page.locator('canvas');
   const before = await canvas.screenshot();
@@ -62,7 +62,7 @@ test('Given_Greenwood_When_ResizingTheWindow_Then_TheCanvasMatchesTheNewViewport
   page,
 }) => {
   // Given
-  await page.goto('./');
+  await page.goto('./?previewTime=0');
   await page.getByText('Scene ready').waitFor();
   const dimensions = page.viewportSize()!;
   const ratio = Math.min(await page.evaluate(() => devicePixelRatio), 1.5);
@@ -92,7 +92,7 @@ test('Given_Greenwood_When_ChangingOrientation_Then_TheViewMatchesAFreshScene', 
   page,
 }) => {
   // Given
-  await page.goto('./');
+  await page.goto('./?previewTime=0');
   await page.getByText('Scene ready').waitFor();
   const dimensions = page.viewportSize()!;
   const ratio = Math.min(await page.evaluate(() => devicePixelRatio), 1.5);
@@ -121,7 +121,7 @@ test('Given_UnavailableWebGL_When_OpeningGreenwood_Then_AUsefulFallbackAppears',
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
   });
   // When
-  await page.goto('./');
+  await page.goto('./?previewTime=0');
   // Then
   await expect(page.getByRole('status')).toHaveText(
     'Unable to load the scene. Please check WebGL 2 support.',
