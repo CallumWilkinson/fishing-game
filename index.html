@@ -11,8 +11,39 @@
       <canvas aria-label="First-person view of Greenwood Lake from a wooden dock"></canvas>
       <header>
         <h1>Greenwood Lake</h1>
+        <button id="bobber" type="button" aria-label="Bobber" hidden></button>
       </header>
       <footer>
+        <section id="fishing-controls" aria-label="Fishing controls" hidden>
+          <p id="fishing-status" aria-live="polite">Ready to cast</p>
+          <div id="cast-controls" class="fishing-actions">
+            <label for="casting-aim">Aim</label>
+            <input id="casting-aim" type="range" min="-20" max="20" value="0" />
+            <button id="cast-button" type="button">Hold to cast</button>
+            <progress id="cast-charge" aria-label="Cast power" max="60" value="0" hidden></progress>
+          </div>
+          <button id="strike-button" type="button" hidden>Strike</button>
+          <div id="fight-controls" hidden>
+            <div class="fight-meters">
+              <label for="fish-tension">Tension</label>
+              <meter id="fish-tension" min="0" max="100" low="20" high="75" optimum="50"></meter>
+              <label for="fish-stamina">Fish stamina</label>
+              <meter id="fish-stamina" min="0" max="260"></meter>
+              <label for="fish-distance">Distance to shore</label>
+              <meter id="fish-distance" min="0" max="1000"></meter>
+            </div>
+            <div class="fishing-actions">
+              <button id="steer-left" type="button" aria-keyshortcuts="ArrowLeft">
+                Steer left
+              </button>
+              <button id="reel-button" type="button">Hold to reel</button>
+              <button id="steer-right" type="button" aria-keyshortcuts="ArrowRight">
+                Steer right
+              </button>
+            </div>
+          </div>
+          <p id="catch-result" aria-live="polite" hidden></p>
+        </section>
         <output aria-live="polite">Preparing the scene…</output>
         <button id="details-button" type="button" hidden>Show details</button>
         <span id="preview-time" hidden></span>

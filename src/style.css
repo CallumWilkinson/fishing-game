@@ -104,11 +104,12 @@ input:focus-visible {
   outline-offset: 3px;
 }
 .settings-panel {
-  position: absolute;
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
   right: max(1.25rem, env(safe-area-inset-right));
-  bottom: 100%;
+  z-index: 2;
   width: min(20rem, calc(100vw - 2.5rem));
-  max-height: 60dvh;
+  max-height: min(60dvh, calc(100dvh - 6rem));
   overflow-y: auto;
   display: grid;
   gap: 0.75rem;
@@ -154,4 +155,91 @@ input:focus-visible {
 #quality-status {
   color: #d5e9e4;
   font-size: 0.875rem;
+}
+
+#fishing-controls {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  width: 100%;
+}
+#fishing-status,
+#catch-result {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.35rem;
+  background: #113139;
+  color: #fff6df;
+}
+.fishing-actions,
+.fight-meters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.fishing-actions label,
+.fight-meters label {
+  padding: 0.35rem;
+  background: #113139;
+  border-radius: 0.25rem;
+}
+.fishing-actions input[type='range'] {
+  width: clamp(5rem, 20vw, 9rem);
+  min-height: 44px;
+  accent-color: #f2c46e;
+}
+.fishing-actions button,
+#bobber {
+  touch-action: none;
+  user-select: none;
+}
+.fishing-actions button:disabled,
+#strike-button:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+#cast-charge {
+  width: 5rem;
+  accent-color: #f2c46e;
+}
+.fight-meters meter {
+  width: 5rem;
+  height: 1.2rem;
+}
+#bobber {
+  position: fixed;
+  z-index: 1;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+}
+#bobber::before {
+  content: '';
+  width: 0.75rem;
+  height: 1.15rem;
+  border: 2px solid #16343c;
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(#fff6df 50%, #f05d4a 50%);
+}
+#bobber[data-biting='true'] {
+  border: 3px solid #fff6df;
+  box-shadow: 0 0 0 3px #16343c;
+}
+#bobber[data-biting='true']::before {
+  transform: translateY(0.28rem);
+}
+@media (orientation: landscape) {
+  #fishing-controls {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+  }
 }
