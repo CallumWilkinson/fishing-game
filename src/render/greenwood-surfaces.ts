@@ -46,8 +46,8 @@ export function createWater() {
     reflectionStrength: { value: 1 },
     detail: { value: 2 },
     fogColor: { value: new Color() },
-    fogNear: { value: 36 },
-    fogFar: { value: 125 },
+    fogNear: { value: 55 },
+    fogFar: { value: 165 },
   };
   const material = new ShaderMaterial({
     uniforms,
@@ -82,16 +82,19 @@ export function createWater() {
         float distanceBlend = clamp((-vLake.y + 5.0) / 95.0, 0.0, 1.0);
         vec3 colour = mix(nearColour, farColour, distanceBlend);
         float bands = sin(vLake.y * 1.85 + sin(vLake.x * 0.55 + time * 0.32) * 1.4 + time * 1.3);
-        float ripple = smoothstep(0.65, 0.98, bands);
+        float ripple = smoothstep(0.72, 0.98, bands);
+        // Irregular highlights avoid a field of parallel painted stripes.
+        float highlightMask = smoothstep(-0.45, 0.85, sin(vLake.x * 0.72 + vLake.y * 0.23 + time * 0.19));
+        ripple *= 0.25 + highlightMask * 0.75;
         if (detail > 1.5) {
           float crossRipple = sin(vLake.x * 2.1 + vLake.y * 0.7 - time * 0.85);
           ripple = mix(ripple, smoothstep(0.7, 1.0, crossRipple), 0.22);
         }
-        colour *= 1.0 + ripple * 0.035;
+        colour *= 1.0 + ripple * 0.025;
         if (reflectionStrength > 0.0) {
           float lightPath = reflectionX * clamp((-vLake.y + 5.0) / 120.0, 0.0, 1.0);
           float glint = 1.0 - smoothstep(1.0, 12.0, abs(vLake.x - lightPath));
-          colour = mix(colour, reflectionColour, ripple * reflectionStrength * (0.08 + glint * 0.28));
+          colour = mix(colour, reflectionColour, ripple * reflectionStrength * (0.045 + glint * 0.20));
         }
         gl_FragColor = vec4(colour, 1.0);
         #include <tonemapping_fragment>
