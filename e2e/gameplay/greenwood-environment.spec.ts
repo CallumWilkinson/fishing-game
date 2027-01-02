@@ -165,3 +165,37 @@ function phaseSeconds(label: string) {
   if (!match) throw new Error('Missing elapsed time: ' + label);
   return Number(match[1]) * 60 + Number(match[2]);
 }
+
+test('Given_AmbienceAndMotionControls_When_UsingTheirNativeInputs_Then_TheSelectionsAreApplied', async ({
+  page,
+  hasTouch,
+}) => {
+  // Given
+  await page.goto('./?previewTime=900');
+  await page.getByText('Scene ready').waitFor();
+  await page.getByText('Settings', { exact: true }).click();
+  const volume = page.getByLabel('Ambient volume');
+  const muted = page.getByLabel('Mute ambience');
+  const reduced = page.getByLabel('Reduced motion');
+  // When
+  await volume.focus();
+  await volume.press('Home');
+  await volume.press('ArrowRight');
+  await toggleControl(muted, hasTouch);
+  await toggleControl(reduced, hasTouch);
+  const actual = {
+    volume: await volume.inputValue(),
+    muted: await muted.isChecked(),
+    reduced: await reduced.isChecked(),
+  };
+  // Then
+  expect(actual).toEqual({ volume: '1', muted: true, reduced: true });
+});
+
+async function toggleControl(control: import('@playwright/test').Locator, hasTouch: boolean) {
+  if (hasTouch) await control.tap();
+  else {
+    await control.focus();
+    await control.press('Space');
+  }
+}

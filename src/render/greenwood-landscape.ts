@@ -138,7 +138,7 @@ function animateWind(mesh: InstancedMesh, placements: Placement[], reed = false)
 function forest(scene: Scene) {
   const trunks: Placement[] = [];
   const crowns: Placement[] = [];
-  for (let z = -104; z < 18; z += 6) {
+  for (let z = -116; z < 18; z += 6) {
     for (let x = -70; x < 71; x += 6) {
       const px = x + 3 * variation(x, z);
       const pz = z + 3 * variation(z, x);

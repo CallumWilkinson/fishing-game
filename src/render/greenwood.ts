@@ -50,7 +50,7 @@ function addRod(camera: PerspectiveCamera) {
 
 export function createGreenwoodWorld() {
   const scene = new Scene();
-  const fog = new Fog('#e0d8bb', 36, 125);
+  const fog = new Fog('#e0d8bb', 55, 165);
   scene.fog = fog;
   const camera = new PerspectiveCamera(58, 1, 0.05, 180);
   camera.position.set(0, 2.1, 6.7);

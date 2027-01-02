@@ -32,5 +32,18 @@
     "origin": "Original synthesized water, wind and sparse wildlife ambience, generated in Web Audio",
     "licence": "project-original",
     "attribution": "No third-party attribution"
+  },
+  {
+    "files": [
+      "e2e/baselines/greenwood-day-portrait.png",
+      "e2e/baselines/greenwood-day-landscape.png",
+      "e2e/baselines/greenwood-day-desktop.png",
+      "e2e/baselines/greenwood-night-portrait.png",
+      "e2e/baselines/greenwood-night-landscape.png",
+      "e2e/baselines/greenwood-night-desktop.png"
+    ],
+    "origin": "Original deterministic daytime and nighttime Greenwood Lake geometry captures, medium preset, fixed reference time",
+    "licence": "project-original",
+    "attribution": "No third-party attribution"
   }
 ]

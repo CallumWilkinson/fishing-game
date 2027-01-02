@@ -162,8 +162,8 @@ test('Given_TheWorld_When_ApplyingLowAndUltraDetails_Then_ActualGeometryAndShade
   // Then
   expect({ low, ultra }).toEqual({
     low: {
-      trunks: 111,
-      crowns: 333,
+      trunks: 127,
+      crowns: 381,
       reeds: 105,
       shadows: false,
       dockCasts: false,
@@ -172,8 +172,8 @@ test('Given_TheWorld_When_ApplyingLowAndUltraDetails_Then_ActualGeometryAndShade
       water: 0,
     },
     ultra: {
-      trunks: 245,
-      crowns: 735,
+      trunks: 282,
+      crowns: 846,
       reeds: 225,
       shadows: true,
       dockCasts: true,
