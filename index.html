@@ -11,6 +11,8 @@
       <canvas aria-label="First-person view of Greenwood Lake from a wooden dock"></canvas>
       <header>
         <h1>Greenwood Lake</h1>
+        <button id="journal-button" type="button" hidden>Journal</button>
+        <p id="save-status" aria-live="polite">Loading local save…</p>
         <button id="bobber" type="button" aria-label="Bobber" hidden></button>
       </header>
       <footer>
@@ -98,6 +100,13 @@
           </div>
         </details>
       </footer>
+      <dialog id="journal-dialog" aria-labelledby="journal-title">
+        <h2 id="journal-title">Catch journal</h2>
+        <p id="journal-count">0 fish caught</p>
+        <p id="journal-save-note"></p>
+        <ul id="journal-records"></ul>
+        <button id="journal-close" type="button" autofocus>Close journal</button>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
