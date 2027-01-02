@@ -5,6 +5,9 @@ import { daylightAt, fixedPreviewTime } from './environment/day';
 import { bindQualityControls } from './environment/quality-controls';
 import { createLakeAudio } from './environment/lake-audio';
 import { createGreenwood } from './render/greenwood';
+import { bindFishingControls } from './gameplay/controls';
+import { createFishingRuntime } from './gameplay/runtime';
+import { createPlayerSession } from './sim/player-session';
 
 const canvas = document.querySelector('canvas')!;
 const output = document.querySelector('output')!;
@@ -90,12 +93,26 @@ function start() {
     quality.frameInterval,
   );
 
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+  const scheduler = {
+    request: requestAnimationFrame.bind(window),
+    cancel: cancelAnimationFrame.bind(window),
+    now: performance.now.bind(performance),
+  };
+  const fishing = createFishingRuntime(createPlayerSession(seed), scheduler, (update) => {
+    fishingControls.render(update.session);
+  });
+  const fishingControls = bindFishingControls(fishing.command, signal);
+
   function syncActivity() {
     ambience.setActive(active());
     if (active()) {
       frames.renderNow();
       frames.resume();
+      fishing.resume();
     } else {
+      fishingControls.releaseAll();
+      fishing.pause();
       frames.pause();
       quality.interrupt();
     }
