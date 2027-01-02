@@ -3,7 +3,7 @@ import { nextRandom } from './random';
 
 const randomRange = 2 ** 32;
 
-const lakeSpecies = [
+export const lakeSpecies = [
   {
     id: 'roach',
     name: 'Roach',

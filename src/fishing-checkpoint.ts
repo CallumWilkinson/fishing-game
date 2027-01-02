@@ -118,7 +118,7 @@ function hasCoherentAttempt(state: FishingState): boolean {
   );
 }
 
-const stateSchema = z
+export const fishingStateSchema = z
   .strictObject({
     clock: z.strictObject({ tick, paused: z.boolean() }),
     randomState: tick.max(0xffffffff),
@@ -143,7 +143,7 @@ const stateSchema = z
 
 const checkpointSchema = z.strictObject({
   version: z.literal(1),
-  state: stateSchema,
+  state: fishingStateSchema,
 });
 
 // Separate from the version-one clock save. This is a simulation checkpoint,

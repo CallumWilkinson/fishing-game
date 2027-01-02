@@ -243,3 +243,48 @@ input:focus-visible {
     max-width: 100%;
   }
 }
+
+#journal-button {
+  float: right;
+  pointer-events: auto;
+}
+#save-status {
+  clear: both;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.3rem 0.6rem;
+  margin: 0.4rem 0 0;
+  border-radius: 0.35rem;
+  background: #113139;
+  color: #fff6df;
+  font-size: 0.875rem;
+}
+#journal-dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  border: 1px solid #648481;
+  border-radius: 0.5rem;
+  color: #fff6df;
+  background: #113139;
+}
+#journal-dialog::backdrop {
+  background: rgb(12 27 31 / 75%);
+}
+#journal-dialog h2 {
+  margin: 0;
+}
+#journal-records {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+#journal-records li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  background: #20464d;
+  border-radius: 0.35rem;
+}

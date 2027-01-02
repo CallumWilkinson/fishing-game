@@ -117,6 +117,7 @@ export function bindFishingControls(command: (input: FishingCommand) => void, si
     const caught = attempt.phase === 'caught';
     panel.hidden = false;
     castControls.hidden = waiting || fighting;
+    if (aim.valueAsNumber !== fishing.direction) aim.valueAsNumber = fishing.direction;
     aim.disabled = clock.paused;
     cast.disabled = clock.paused;
     const castLabel = casting ? 'Release to cast' : 'Hold to cast';
