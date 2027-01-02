@@ -101,13 +101,15 @@ export function createFishing(
   };
 }
 
-function canStartCast(attempt: Attempt): boolean {
+export function canStartCast(state: FishingState): boolean {
+  const { attempt } = state;
   return (
-    attempt.phase === 'idle' ||
-    attempt.phase === 'caught' ||
-    attempt.phase === 'missed' ||
-    attempt.phase === 'line-break' ||
-    attempt.phase === 'escape'
+    !state.clock.paused &&
+    (attempt.phase === 'idle' ||
+      attempt.phase === 'caught' ||
+      attempt.phase === 'missed' ||
+      attempt.phase === 'line-break' ||
+      attempt.phase === 'escape')
   );
 }
 
@@ -215,11 +217,11 @@ function apply(state: FishingState, command: FishingCommand, events: FishingEven
     case 'step':
       return step(state, events);
     case 'aim':
-      return canStartCast(attempt) || attempt.phase === 'casting'
+      return canStartCast(state) || attempt.phase === 'casting'
         ? { ...state, direction: command.direction }
         : state;
     case 'start-cast':
-      return canStartCast(attempt)
+      return canStartCast(state)
         ? { ...state, attempt: { phase: 'casting', startedAt: state.clock.tick } }
         : state;
     case 'release':
