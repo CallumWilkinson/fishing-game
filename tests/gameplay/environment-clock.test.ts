@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { createActiveLoop } from '../../src/environment/active-loop';
 import { daylightAt, fixedPreviewTime } from '../../src/environment/day';
 
-function scheduler() {
+function scheduler(frameInterval = () => 0) {
   let next = 0;
   const callbacks = new Map<number, (timestamp: number) => void>();
   const renders: { seconds: number; frameMs: number }[] = [];
@@ -17,6 +17,7 @@ function scheduler() {
       },
     },
     (seconds, frameMs) => renders.push({ seconds, frameMs }),
+    frameInterval,
   );
   function tick(timestamp: number) {
     const current = [...callbacks.values()];
@@ -124,4 +125,32 @@ test('Given_PreviewQuery_When_ValidatingTheFixedInstant_Then_OnlyBoundedFiniteVa
   const actual = queries.map(fixedPreviewTime);
   // Then
   expect(actual).toEqual([undefined, undefined, 900, 3600, undefined, undefined, undefined]);
+});
+
+test('Given_BatteryModeOnA120HzDisplay_When_OneSecondElapses_Then_ThirtyFramesAndFullActiveTimeAreRetained', () => {
+  // Given
+  const { loop, tick, renders } = scheduler(() => 1000 / 30);
+  loop.resume();
+  // When
+  for (let i = 0; i <= 120; i++) tick((i * 1000) / 120);
+  // Then
+  expect({ frames: renders.length, activeSeconds: loop.seconds() }).toEqual({
+    frames: 31,
+    activeSeconds: 1,
+  });
+});
+
+test('Given_BatteryMode_When_TurningItOff_Then_EveryScheduledFrameDrawsAgain', () => {
+  // Given
+  let battery = true;
+  const { loop, tick, renders } = scheduler(() => (battery ? 1000 / 30 : 0));
+  loop.resume();
+  tick(0);
+  tick(16);
+  // When
+  battery = false;
+  tick(20);
+  tick(30);
+  // Then
+  expect(renders.map((frame) => frame.seconds)).toEqual([0, 0.02, 0.03]);
 });

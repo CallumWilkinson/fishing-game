@@ -1,13 +1,13 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
+import { fixedGraphics, openFixedGreenwood } from './greenwood.helper';
 
 test('Given_Greenwood_When_RequestingRenderDetails_Then_RealGeometryFitsMobileBudgets', async ({
   page,
   hasTouch,
 }, testInfo) => {
   // Given
-  await page.goto('./?previewTime=0');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 0);
   await page.screenshot({ path: testInfo.outputPath('greenwood-preview.png') });
   const details = page.getByRole('button', { name: 'Show details' });
   // When
@@ -25,8 +25,7 @@ test('Given_Greenwood_When_AuditingTheProductionPage_Then_NoAccessibilityViolati
   page,
 }) => {
   // Given
-  await page.goto('./?previewTime=0');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 0);
   // When
   const result = await new AxeBuilder({ page }).analyze();
   // Then
@@ -37,8 +36,7 @@ test('Given_Greenwood_When_RestoringLostGraphics_Then_TheIdenticalSceneIsRendere
   page,
 }) => {
   // Given
-  await page.goto('./?previewTime=0');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 0);
   const canvas = page.locator('canvas');
   const before = await canvas.screenshot();
   const extension = await canvas.evaluateHandle((element) => {
@@ -62,10 +60,9 @@ test('Given_Greenwood_When_ResizingTheWindow_Then_TheCanvasMatchesTheNewViewport
   page,
 }) => {
   // Given
-  await page.goto('./?previewTime=0');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 0);
   const dimensions = page.viewportSize()!;
-  const ratio = Math.min(await page.evaluate(() => devicePixelRatio), 1.5);
+  const ratio = Math.min(await page.evaluate(() => devicePixelRatio), 1);
   const expected = {
     cssWidth: dimensions.height,
     cssHeight: dimensions.width,
@@ -92,10 +89,9 @@ test('Given_Greenwood_When_ChangingOrientation_Then_TheViewMatchesAFreshScene', 
   page,
 }) => {
   // Given
-  await page.goto('./?previewTime=0');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 0);
   const dimensions = page.viewportSize()!;
-  const ratio = Math.min(await page.evaluate(() => devicePixelRatio), 1.5);
+  const ratio = Math.min(await page.evaluate(() => devicePixelRatio), 1);
   // When
   await page.setViewportSize({ width: dimensions.height, height: dimensions.width });
   await page.waitForFunction(
@@ -108,6 +104,7 @@ test('Given_Greenwood_When_ChangingOrientation_Then_TheViewMatchesAFreshScene', 
   const resized = await page.locator('canvas').screenshot();
   await page.reload();
   await page.getByText('Scene ready').waitFor();
+  await fixedGraphics(page);
   const fresh = await page.locator('canvas').screenshot();
   // Then
   expect(resized.equals(fresh)).toBe(true);

@@ -16,6 +16,7 @@
         <output aria-live="polite">Preparing the scene…</output>
         <button id="details-button" type="button" hidden>Show details</button>
         <span id="preview-time" hidden></span>
+        <span id="render-resources" hidden></span>
         <details id="settings" hidden>
           <summary>Settings</summary>
           <div class="settings-panel">
@@ -24,6 +25,43 @@
             <label for="ambient-volume">Ambient volume</label>
             <input id="ambient-volume" type="range" min="0" max="100" value="55" />
             <label><input id="ambient-muted" type="checkbox" /> Mute ambience</label>
+            <label for="quality-preset">Graphics preset</label>
+            <select id="quality-preset">
+              <option value="auto" selected>Automatic</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="ultra">Ultra</option>
+            </select>
+            <span id="quality-status"></span>
+            <label for="shadows">Shadows</label>
+            <select id="shadows">
+              <option value="off">Off</option>
+              <option value="soft">Soft</option>
+              <option value="high">High</option>
+            </select>
+            <label for="reflections">Reflections</label>
+            <select id="reflections">
+              <option value="off">Off</option>
+              <option value="low">Low</option>
+              <option value="high">High</option>
+            </select>
+            <label for="vegetation">Vegetation</label>
+            <select id="vegetation">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+            <label for="water-detail">Water detail</label>
+            <select id="water-detail">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+            <label
+              ><input id="adaptive-resolution" type="checkbox" checked /> Adaptive resolution</label
+            >
+            <label><input id="battery-saving" type="checkbox" /> Battery saving</label>
             <label><input id="reduced-motion" type="checkbox" /> Reduced motion</label>
           </div>
         </details>

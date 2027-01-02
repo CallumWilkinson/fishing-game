@@ -8,12 +8,15 @@ type Scheduler = {
 export function createActiveLoop(
   scheduler: Scheduler,
   draw: (activeSeconds: number, frameMs: number) => void,
+  frameInterval: () => number = () => 0,
 ) {
   let running = false;
   let generation = 0;
   let pending: number | undefined;
   let previous: number | undefined;
   let elapsed = 0;
+  let lastDraw: number | undefined;
+  let nextDraw = 0;
 
   function schedule() {
     const currentGeneration = generation;
@@ -23,7 +26,15 @@ export function createActiveLoop(
       const delta = previous === undefined ? 0 : Math.max(0, timestamp - previous);
       previous = timestamp;
       elapsed += delta;
-      draw(elapsed / 1000, delta);
+      const interval = frameInterval();
+      if (lastDraw === undefined || interval === 0 || elapsed + 0.5 >= nextDraw) {
+        const frameMs = lastDraw === undefined ? 0 : elapsed - lastDraw;
+        lastDraw = elapsed;
+        // Carry a small timing remainder at 60/90/120Hz; never catch up with extra draws.
+        nextDraw = Math.max(elapsed + interval / 2, nextDraw + interval);
+        if (interval === 0) nextDraw = elapsed;
+        draw(elapsed / 1000, frameMs);
+      }
       if (running && generation === currentGeneration && pending === undefined) schedule();
     });
   }
@@ -32,6 +43,8 @@ export function createActiveLoop(
     if (running) return;
     running = true;
     previous = undefined;
+    lastDraw = undefined;
+    nextDraw = elapsed;
     schedule();
   }
 

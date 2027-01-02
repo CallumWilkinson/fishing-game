@@ -43,6 +43,8 @@ export function createWater() {
     farColour: { value: new Color() },
     reflectionColour: { value: new Color() },
     reflectionX: { value: 0 },
+    reflectionStrength: { value: 1 },
+    detail: { value: 2 },
     fogColor: { value: new Color() },
     fogNear: { value: 36 },
     fogFar: { value: 125 },
@@ -53,12 +55,14 @@ export function createWater() {
     vertexShader: `
       uniform float time;
       uniform float amplitude;
+      uniform float detail;
       varying vec2 vLake;
       #include <fog_pars_vertex>
       void main() {
         vLake = position.xz;
         vec3 wave = position;
         wave.y += amplitude * sin(position.z * 1.4 + position.x * 0.29 + time * 1.15);
+        if (detail > 1.5) wave.y += amplitude * 0.4 * sin(position.x * 1.6 + position.z * 0.23 - time * 0.7);
         vec4 mvPosition = modelViewMatrix * vec4(wave, 1.0);
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
@@ -70,6 +74,8 @@ export function createWater() {
       uniform vec3 farColour;
       uniform vec3 reflectionColour;
       uniform float reflectionX;
+      uniform float reflectionStrength;
+      uniform float detail;
       varying vec2 vLake;
       #include <fog_pars_fragment>
       void main() {
@@ -77,9 +83,16 @@ export function createWater() {
         vec3 colour = mix(nearColour, farColour, distanceBlend);
         float bands = sin(vLake.y * 1.85 + sin(vLake.x * 0.55 + time * 0.32) * 1.4 + time * 1.3);
         float ripple = smoothstep(0.65, 0.98, bands);
-        float lightPath = reflectionX * clamp((-vLake.y + 5.0) / 120.0, 0.0, 1.0);
-        float glint = 1.0 - smoothstep(1.0, 12.0, abs(vLake.x - lightPath));
-        colour = mix(colour, reflectionColour, ripple * (0.08 + glint * 0.28));
+        if (detail > 1.5) {
+          float crossRipple = sin(vLake.x * 2.1 + vLake.y * 0.7 - time * 0.85);
+          ripple = mix(ripple, smoothstep(0.7, 1.0, crossRipple), 0.22);
+        }
+        colour *= 1.0 + ripple * 0.035;
+        if (reflectionStrength > 0.0) {
+          float lightPath = reflectionX * clamp((-vLake.y + 5.0) / 120.0, 0.0, 1.0);
+          float glint = 1.0 - smoothstep(1.0, 12.0, abs(vLake.x - lightPath));
+          colour = mix(colour, reflectionColour, ripple * reflectionStrength * (0.08 + glint * 0.28));
+        }
         gl_FragColor = vec4(colour, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

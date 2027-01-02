@@ -7,6 +7,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  PCFShadowMap,
   PerspectiveCamera,
   Quaternion,
   Scene,
@@ -16,6 +17,7 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
+import type { VisualQuality } from '../environment/quality';
 import { addLandscape } from './greenwood-landscape';
 import { createDaylight } from './greenwood-light';
 import { createSky, createWater } from './greenwood-surfaces';
@@ -62,12 +64,45 @@ export function createGreenwoodWorld() {
     new MeshBasicMaterial({ color: '#fff5cd', fog: false }),
   );
   sun.name = 'Daylight';
+  sun.shadow.camera.left = -18;
+  sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 18;
+  sun.shadow.camera.bottom = -18;
+  sun.shadow.camera.near = 0.5;
+  sun.shadow.camera.far = 150;
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.035;
+  sun.shadow.bias = -0.0002;
+  sun.shadow.intensity = 0.55;
   disc.name = 'Sky disc';
   scene.add(camera, sky.mesh, water.mesh, ambient, sun, disc);
-  const wind = addLandscape(scene);
+  const landscape = addLandscape(scene);
   addRod(camera);
   const daylight = createDaylight();
   let disposed = false;
+  let quality: VisualQuality = {
+    shadows: 'off',
+    reflections: 'high',
+    vegetation: 'high',
+    water: 'high',
+  };
+
+  function setQuality(next: VisualQuality) {
+    quality = { ...next };
+    landscape.setDensity(next.vegetation);
+    landscape.setShadows(next.shadows !== 'off', next.shadows === 'high');
+    sun.castShadow = next.shadows !== 'off';
+    const size = next.shadows === 'high' ? 1024 : 512;
+    if (sun.shadow.mapSize.x !== size || !sun.castShadow) {
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+      sun.shadow.mapSize.set(size, size);
+      sun.shadow.needsUpdate = true;
+    }
+    water.uniforms.reflectionStrength.value =
+      next.reflections === 'off' ? 0 : next.reflections === 'low' ? 0.45 : 1;
+    water.uniforms.detail.value = next.water === 'low' ? 0 : next.water === 'medium' ? 1 : 2;
+  }
 
   function update(seconds: number, reducedMotion: boolean) {
     const light = daylight(seconds);
@@ -79,7 +114,7 @@ export function createGreenwoodWorld() {
     water.uniforms.reflectionColour.value.copy(light.reflection);
     water.uniforms.reflectionX.value = light.discX;
     water.uniforms.time.value = reducedMotion ? 0 : seconds;
-    water.uniforms.amplitude.value = reducedMotion ? 0 : 0.012;
+    water.uniforms.amplitude.value = reducedMotion ? 0 : quality.water === 'low' ? 0.004 : 0.012;
     ambient.color.copy(light.ambient);
     ambient.intensity = light.ambientIntensity;
     sun.color.copy(light.sun);
@@ -87,7 +122,7 @@ export function createGreenwoodWorld() {
     sun.position.set(light.discX, light.discY, -20);
     disc.material.color.copy(light.disc);
     disc.position.set(light.discX, light.discY, -123);
-    wind(seconds, reducedMotion);
+    landscape.sway(seconds, reducedMotion);
   }
 
   function dispose() {
@@ -103,12 +138,13 @@ export function createGreenwoodWorld() {
       }
       if (object instanceof InstancedMesh) object.dispose();
     });
+    sun.shadow.dispose();
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();
   }
 
   update(0, false);
-  return { scene, camera, update, dispose };
+  return { scene, camera, update, setQuality, dispose };
 }
 
 export function createGreenwood(canvas: HTMLCanvasElement) {
@@ -120,10 +156,14 @@ export function createGreenwood(canvas: HTMLCanvasElement) {
 
   // Reset once for the entire frame, including future additional rendering passes.
   renderer.info.autoReset = false;
-  function draw(seconds: number, reducedMotion: boolean) {
+  renderer.shadowMap.type = PCFShadowMap;
+  function setQuality(quality: VisualQuality) {
+    renderer.shadowMap.enabled = quality.shadows !== 'off';
+    world.setQuality(quality);
+  }
+  function draw(seconds: number, reducedMotion: boolean, ratio: number) {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!height || !width) return;
-    const ratio = Math.min(devicePixelRatio, 1.5);
     if (width !== previousWidth || height !== previousHeight || ratio !== previousRatio) {
       world.camera.aspect = width / height;
       world.camera.updateProjectionMatrix();
@@ -137,7 +177,12 @@ export function createGreenwood(canvas: HTMLCanvasElement) {
     renderer.info.reset();
     renderer.render(world.scene, world.camera);
     const { calls, triangles } = renderer.info.render;
-    return { calls, triangles };
+    return {
+      calls,
+      triangles,
+      ...renderer.info.memory,
+      programs: renderer.info.programs?.length ?? 0,
+    };
   }
 
   function invalidateSize() {
@@ -149,5 +194,5 @@ export function createGreenwood(canvas: HTMLCanvasElement) {
     renderer.dispose();
   }
 
-  return { draw, invalidateSize, dispose };
+  return { draw, setQuality, invalidateSize, dispose };
 }
