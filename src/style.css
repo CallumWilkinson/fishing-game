@@ -75,7 +75,8 @@ button:focus-visible {
 [hidden] {
   display: none !important;
 }
-#preview-time {
+#preview-time,
+#render-resources {
   padding: 0.35rem 0.6rem;
   border-radius: 0.35rem;
   background: #113139;
@@ -134,4 +135,23 @@ input:focus-visible {
   flex: 0 0 auto;
   width: 1.25rem;
   height: 1.25rem;
+}
+
+.settings-panel select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #648481;
+  border-radius: 0.35rem;
+  color: #122d35;
+  background: #fff6df;
+  font: inherit;
+}
+.settings-panel select:focus-visible {
+  outline: 3px solid #fff6df;
+  outline-offset: 3px;
+}
+#quality-status {
+  color: #d5e9e4;
+  font-size: 0.875rem;
 }

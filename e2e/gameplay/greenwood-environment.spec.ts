@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openFixedGreenwood } from './greenwood.helper';
 
 test('Given_FixedEnvironmentTimes_When_RenderingFourPhases_Then_EachPhaseIsDistinct', async ({
   page,
@@ -8,8 +9,7 @@ test('Given_FixedEnvironmentTimes_When_RenderingFourPhases_Then_EachPhaseIsDisti
   const frames: Buffer[] = [];
   // When
   for (const second of phases) {
-    await page.goto(`./?previewTime=${second}`);
-    await page.getByText('Scene ready').waitFor();
+    await openFixedGreenwood(page, second);
     frames.push(
       await page.locator('canvas').screenshot({
         path: testInfo.outputPath(`greenwood-${second}.png`),
@@ -51,14 +51,12 @@ test('Given_AnAnimatedLake_When_RenderingAtDifferentSeconds_Then_TheCanvasChange
   page,
 }, testInfo) => {
   // Given
-  await page.goto('./?previewTime=30');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 30);
   const first = await page
     .locator('canvas')
     .screenshot({ path: testInfo.outputPath('motion-before.png') });
   // When
-  await page.goto('./?previewTime=34');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 34);
   const second = await page
     .locator('canvas')
     .screenshot({ path: testInfo.outputPath('motion-after.png') });
@@ -70,8 +68,7 @@ test('Given_AFixedNightScene_When_RecoveringGraphicsThreeTimes_Then_TheSameImage
   page,
 }) => {
   // Given
-  await page.goto('./?previewTime=2700');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 2700);
   const canvas = page.locator('canvas');
   const first = await canvas.screenshot();
   const matches: boolean[] = [];
@@ -157,8 +154,7 @@ test('Given_TheProductionRenderer_When_DrawingNightWater_Then_NoGraphicsErrorsAr
     if (message.type() === 'error') errors.push(message.text());
   });
   // When
-  await page.goto('./?previewTime=2700');
-  await page.getByText('Scene ready').waitFor();
+  await openFixedGreenwood(page, 2700);
   await page.locator('canvas').screenshot();
   // Then
   expect(errors).toEqual([]);

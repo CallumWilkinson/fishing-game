@@ -1,3 +1,4 @@
+import type { Detail } from '../environment/quality';
 import {
   BoxGeometry,
   Color,
@@ -94,10 +95,14 @@ function instances(geometry: BufferGeometry, placements: Placement[]) {
   }
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  // Calculate bounds while every instance is present, before density can change.
+  mesh.computeBoundingSphere();
   return mesh;
 }
 
 function animateWind(mesh: InstancedMesh, placements: Placement[], reed = false) {
+  // Keep the full authored bounds conservative for the maximum wind sway.
+  if (mesh.boundingSphere) mesh.boundingSphere.radius += 0.25;
   const transform = new Object3D();
   let lastTime: number | undefined;
   let lastCount = -1;
@@ -170,12 +175,24 @@ function forest(scene: Scene) {
       }
     }
   }
-  const treeTrunks = instances(new CylinderGeometry(0.65, 1, 1, 5), trunks);
+  const order = trunks
+    .map((_, i) => i)
+    .sort((a, b) => variation(trunks[a]!.z, trunks[a]!.x) - variation(trunks[b]!.z, trunks[b]!.x));
+  const orderedTrunks = order.map((i) => trunks[i]!);
+  const orderedCrowns = order.flatMap((i) => crowns.slice(i * 3, i * 3 + 3));
+  const treeTrunks = instances(new CylinderGeometry(0.65, 1, 1, 5), orderedTrunks);
   treeTrunks.name = 'Tree trunks';
-  const treeCrowns = instances(new ConeGeometry(1, 1, 6), crowns);
+  const treeCrowns = instances(new ConeGeometry(1, 1, 6), orderedCrowns);
   treeCrowns.name = 'Tree crowns';
   scene.add(treeTrunks, treeCrowns);
-  return animateWind(treeCrowns, crowns);
+  const sway = animateWind(treeCrowns, orderedCrowns);
+  return {
+    setDensity(fraction: number) {
+      treeTrunks.count = Math.ceil(trunks.length * fraction);
+      treeCrowns.count = treeTrunks.count * 3;
+    },
+    sway,
+  };
 }
 
 function stones(scene: Scene) {
@@ -196,7 +213,10 @@ function stones(scene: Scene) {
       colour: variation(z, x) < 0.5 ? '#7a8277' : '#96958a',
     });
   }
-  scene.add(instances(new IcosahedronGeometry(1, 0), placements));
+  const mesh = instances(new IcosahedronGeometry(1, 0), placements);
+  mesh.name = 'Shore rocks';
+  scene.add(mesh);
+  return mesh;
 }
 
 function reeds(scene: Scene) {
@@ -220,10 +240,19 @@ function reeds(scene: Scene) {
       });
     }
   }
-  const mesh = instances(new ConeGeometry(1, 1, 3), blades);
+  const order = Array.from({ length: 45 }, (_, i) => i).sort(
+    (a, b) => variation(a, 31) - variation(b, 31),
+  );
+  const ordered = order.flatMap((i) => blades.slice(i * 5, i * 5 + 5));
+  const mesh = instances(new ConeGeometry(1, 1, 3), ordered);
   mesh.name = 'Reeds';
   scene.add(mesh);
-  return animateWind(mesh, blades, true);
+  return {
+    setDensity(fraction: number) {
+      mesh.count = Math.ceil(45 * fraction) * 5;
+    },
+    sway: animateWind(mesh, ordered, true),
+  };
 }
 
 function dock(scene: Scene) {
@@ -267,18 +296,34 @@ function dock(scene: Scene) {
   const mesh = instances(new BoxGeometry(1, 1, 1), [...boards, ...supports]);
   mesh.name = 'Dock';
   scene.add(mesh);
+  mesh.receiveShadow = true;
+  return mesh;
 }
 
 export function addLandscape(scene: Scene) {
   const terrain = ground();
   terrain.name = 'Terrain';
   scene.add(terrain);
-  const swayTrees = forest(scene);
-  stones(scene);
-  const swayReeds = reeds(scene);
-  dock(scene);
-  return (seconds: number, reducedMotion: boolean) => {
-    swayTrees(seconds, reducedMotion);
-    swayReeds(seconds, reducedMotion);
+  terrain.receiveShadow = true;
+  const trees = forest(scene);
+  const rocks = stones(scene);
+  const foliage = reeds(scene);
+  const woodenDock = dock(scene);
+  return {
+    setDensity(detail: Detail) {
+      const fraction = detail === 'low' ? 0.45 : detail === 'medium' ? 0.7 : 1;
+      trees.setDensity(fraction);
+      foliage.setDensity(fraction);
+    },
+    setShadows(enabled: boolean, high: boolean) {
+      woodenDock.castShadow = enabled;
+      rocks.castShadow = high;
+    },
+    sway(seconds: number, reducedMotion: boolean) {
+      // Updates at 30Hz regardless of refresh rate, while water remains smooth.
+      const time = Math.floor(seconds * 30) / 30;
+      trees.sway(time, reducedMotion);
+      foliage.sway(time, reducedMotion);
+    },
   };
 }
