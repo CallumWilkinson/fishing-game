@@ -392,3 +392,26 @@ contributions, publication or a protection anomaly.
 This evidence record is the final documentation delivery. Milestone 1 is
 formally complete only after this documentation merges and its main verification
 passes. Milestone 2 and publication are not approved.
+
+## Milestone 2: Greenwood Lake environment
+
+The four environment stages have been delivered: the original perspective
+lake and preserved foundations (#33), animation and ambient audio (#36),
+adaptive graphics settings (#40), and visual acceptance (#41).
+
+The final feature merge is `12df2345500ddb59a79ef330cdd312a4af04b656`.
+[Post-merge CI](https://github.com/CallumWilkinson/fishing-game/actions/runs/53230916012)
+passed. The exact local check passed 139 policy tests, 130 unit tests,
+100% simulation line/branch coverage, 95.21% mutation and 168 browser tests.
+The maximum observed production frame used 14 draws and 34,190 triangles;
+the compressed startup JavaScript was 141,624 bytes. All approved budgets
+remain unchanged. Physical handset performance belongs to Milestone 3.
+
+The [independent Milestone 2 audit](milestone-2-audit.md) records acceptance,
+fault and recovery trials, exact evidence, follow-up responsibilities and
+the owner's 2 January 2027 acceptance of three isolated live audit-evidence
+limitations for this milestone only. No required security check is waived.
+Formal Milestone 2 completion requires this final documentation to merge
+and its own post-merge verification to pass. The next separately authorised
+prerequisite is automatic GitHub Pages development playtest delivery;
+no later gameplay has been delivered in this milestone.
