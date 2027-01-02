@@ -415,3 +415,15 @@ Formal Milestone 2 completion requires this final documentation to merge
 and its own post-merge verification to pass. The next separately authorised
 prerequisite is automatic GitHub Pages development playtest delivery;
 no later gameplay has been delivered in this milestone.
+
+## Automatic development playtest
+
+The owner authorised GitHub Pages for tested main builds on 2 January 2027.
+This infrastructure change does not deliver additional gameplay or authorise
+a formal release. The owner also approved staged acceptance: verify the
+production deployment and origin data preservation now, actual player save
+preservation from Milestone 3.3, and production PWA/offline upgrades from
+Milestone 4.4. All existing fixture tests, quality and security gates remain in
+place. See [owner setup and live verification](repository-settings.md#github-pages-development-playtest).
+The Pages URL is not verified until an actual main deployment and its live
+build revision and browser smoke checks succeed.

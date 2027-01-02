@@ -3,16 +3,23 @@
 An original, mobile-first, single-player 3D fishing game set at Greenwood Lake.
 Cast into a quiet lake, watch for a bite, land fish and build a collection.
 Play in your browser with no game account, advertising or real-money
-purchases. Progress is saved locally on your device.
+purchases. The game is designed to keep player progress locally on your device.
 
-**[Play the public development demo](https://greenwood-lake-fishing-demo.promisingflounder2048.chatgpt.site)**
+**[GitHub Pages development playtest](https://callumwilkinson.github.io/fishing-game/)**
+(available after the first successful deployment). This playtest serves the
+latest successfully verified and deployed main build. It may lag behind main
+if verification or deployment fails. Open Settings to see the build revision.
+The first Pages build previews the completed Milestone 2 lake environment;
+playable controls, player saves and offline installation follow later.
+
+**[Play the provisional manual demo](https://greenwood-lake-fishing-demo.promisingflounder2048.chatgpt.site)**
 
 This is a work-in-progress playtest of the first playable build and early
 Milestone 4 features, not a formal production release. The demo is ahead of the
 code merged into this repository's main branch. Physical phone performance
 and final milestone acceptance are still outstanding.
 
-## What you can play today
+## What you can play in the provisional manual demo
 
 - Cast, wait for a bite, strike and actively fight larger fish.
 - Discover 20 fish species and record catches in a fishing journal.
@@ -63,14 +70,14 @@ not simply generating the most code.
 
 ## Technology and architecture
 
-| Area | Technology |
-| --- | --- |
-| Application | TypeScript and Vite |
-| Rendering | Three.js and WebGL 2 |
-| Audio | Web Audio |
-| Local saves | IndexedDB and versioned Zod validation |
-| Testing | Vitest, Playwright, fast-check and Stryker |
-| Automation | GitHub Actions and protected pull requests |
+| Area        | Technology                                 |
+| ----------- | ------------------------------------------ |
+| Application | TypeScript and Vite                        |
+| Rendering   | Three.js and WebGL 2                       |
+| Audio       | Web Audio                                  |
+| Local saves | IndexedDB and versioned Zod validation     |
+| Testing     | Vitest, Playwright, fast-check and Stryker |
+| Automation  | GitHub Actions and protected pull requests |
 
 The seeded, fixed-step fishing simulation is separated from rendering, input,
 audio, storage and wall-clock time. This makes gameplay replayable and permits
@@ -85,13 +92,13 @@ and [repository instructions](AGENTS.md).
 Status as of 2 January 2027. A local implementation or a public playtest is
 not the same as a merged, formally verified milestone.
 
-| Milestone | Status | Remaining |
-| --- | --- | --- |
-| 0: Foundations and quality gates | Complete | Maintain controls |
-| 1: Deterministic fishing simulation | Complete | Maintain regression coverage |
-| 2: Greenwood Lake environment | 2.1 and 2.2 merged; 2.3 and 2.4 recovered local candidates | Mobile quality settings, visual acceptance and closeout |
-| 3: First playable build | Gameplay and saves implemented in local candidate and demo | Merge 3.1–3.3 in order, balance, device playtest and 3.4 acceptance |
-| 4: Progression and polish | Early features in demo; development reached 4.3 locally | Deliver discovery and progression; finish weather/accessibility, multiple saves/import/export/offline play, catch polish/trophy sharing and final acceptance |
+| Milestone                           | Status                                                     | Remaining                                                                                                                                                    |
+| ----------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0: Foundations and quality gates    | Complete                                                   | Maintain controls                                                                                                                                            |
+| 1: Deterministic fishing simulation | Complete                                                   | Maintain regression coverage                                                                                                                                 |
+| 2: Greenwood Lake environment       | Complete and verified                                      | Physical phone playtest in Milestone 3                                                                                                                       |
+| 3: First playable build             | Gameplay and saves implemented in local candidate and demo | Merge 3.1–3.3 in order, balance, device playtest and 3.4 acceptance                                                                                          |
+| 4: Progression and polish           | Early features in demo; development reached 4.3 locally    | Deliver discovery and progression; finish weather/accessibility, multiple saves/import/export/offline play, catch polish/trophy sharing and final acceptance |
 
 Follow [pull requests](https://github.com/CallumWilkinson/fishing-game/pulls) and [repository progress](docs/progress.md)
 for verified delivery. The preview link above will remain clearly labelled

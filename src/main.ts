@@ -17,6 +17,10 @@ const audioButton = document.querySelector<HTMLButtonElement>('#ambience-button'
 const audioStatus = document.querySelector<HTMLElement>('#ambience-status')!;
 const volume = document.querySelector<HTMLInputElement>('#ambient-volume')!;
 const muted = document.querySelector<HTMLInputElement>('#ambient-muted')!;
+const buildRevision = document.querySelector<HTMLElement>('#build-revision')!;
+const revision = String(import.meta.env.VITE_BUILD_REVISION ?? 'local');
+buildRevision.textContent = `Build ${revision.slice(0, 12)}`;
+buildRevision.title = revision;
 
 const audioLabels: Record<AmbienceStatus, string> = {
   off: 'Sound off',
