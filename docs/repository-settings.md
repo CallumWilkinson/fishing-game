@@ -1,8 +1,56 @@
 # Owner setup and verification
 
-Work on the public repository in GitHub. Keep deployment disabled until the
-owner approves publication. Record the observed result of each step before
-claiming it works.
+Work on the public repository in GitHub. Publish only the owner-approved
+GitHub Pages development playtest, not a formal release. Record the observed
+result of each step before claiming it works.
+
+## GitHub Pages development playtest
+
+Before the protected deployment pull request merges, the owner must configure
+[Pages settings](https://github.com/CallumWilkinson/fishing-game/settings/pages)
+to use **GitHub Actions** as the publishing source. In **Settings → Environments**,
+create or select `github-pages` and restrict deployment branches and tags to
+the selected branch `main` only (no tag rule). Do not grant administrator or
+additional permissions to the machine account. Source configuration and
+environment protection are owner-only actions, separate from the exact-head
+protected pull request approval.
+
+The existing Browser foundation tests workflow builds and tests the exact
+checkout using the locked dependencies. A successful push run on this
+repository's `main` uploads only `dist`, with the commit revision in Settings.
+The deploy job requires the browser and aggregate quality jobs to succeed,
+which includes both CodeQL analyses. Dependency Review and native CodeQL
+protection remain required on the pull request before merging. Deploy uses
+only the current run/attempt's artifact, read-only main ref verification,
+Pages write and OIDC permissions. It never checks out or executes game code.
+Main push runs are serialized without cancelling an active deployment; scheduled
+runs have a separate concurrency group. The live main ref must still match
+the run SHA immediately before deployment. PRs,
+forks, scheduled runs and stale main runs cannot publish. A failed check or
+deployment must not be treated as live delivery; do not run an older revision
+to recover. For a failed deployment on the still-current main, rerun **all
+jobs** of that exact push workflow (an attempt-specific artifact is required).
+Never retry an older main push: a manually queued retry can otherwise displace
+a pending push in GitHub's single pending concurrency slot.
+
+Verify the actual completed deployment, exact build revision (the complete
+commit is the Settings build label's title), same-origin assets beneath
+`/fishing-game/`, and the scene, settings and audio controls in portrait and
+landscape. Check a fresh browser session and a returning session with test
+origin data; confirm deployment has not cleared those data. Report physical
+phone testing separately. At this stage the published environment is not yet
+the playable session or production PWA. The owner approved verifying actual
+player save/journal preservation on the Pages origin from Milestone 3.3 and
+production offline installation/cache upgrades from Milestone 4.4. The existing
+offline/recovery fixture tests continue to run unchanged. Never describe
+fixture-only behaviour as production acceptance. Record the deployment URL,
+commit, actual checks and limitations in the handoff.
+
+Residual security limitation: protected main's shared status issuer and
+commit-scoped status rules still require manual provenance and exact PR/head
+verification before merge. The deployment job uses its own run's actual job
+results, not a name-matched status on the commit. These limits do not grant
+permission for external contributions or formal public release.
 
 ## Verify the first installation
 
@@ -81,8 +129,7 @@ to any existing required check or approval.
 
 The owner is `CallumWilkinson` (ID 84135636). The verified machine collaborator
 is `callumwilkinson-ai` (ID 372565589). The ChatGPT connection reported the
-machine identity with write access and no administrative access on 23 December
-2026. Before routine autonomous merges resume, confirm all AI integrations are
+machine identity with write access and no administrative access on 23 December 2026. Before routine autonomous merges resume, confirm all AI integrations are
 similarly separated and remove remaining AI owner-user authorisations without
 uninstalling the repository's needed GitHub App.
 Do not give the machine account administrator access.
