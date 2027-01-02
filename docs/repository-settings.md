@@ -33,6 +33,13 @@ jobs** of that exact push workflow (an attempt-specific artifact is required).
 Never retry an older main push: a manually queued retry can otherwise displace
 a pending push in GitHub's single pending concurrency slot.
 
+Dependency Review is intentionally skipped on main pushes and remains required
+on pull requests. Deployment explicitly excludes cancelled runs and requires
+successful browser and quality jobs rather than relying on GitHub Actions'
+implicit success condition, which can propagate an ancestor's skipped result.
+The permissionless main delivery receipt reports failure if deployment does
+not explicitly succeed. A green build alone does not establish live delivery.
+
 Verify the actual completed deployment, exact build revision (the complete
 commit is the Settings build label's title), same-origin assets beneath
 `/fishing-game/`, and the scene, settings and audio controls in portrait and

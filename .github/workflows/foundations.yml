@@ -130,7 +130,12 @@ jobs:
   deploy:
     name: Deploy verified main to GitHub Pages
     needs: [browser, quality]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'CallumWilkinson/fishing-game' && needs.browser.result == 'success' && needs.quality.result == 'success'
+    # Dependency Review is intentionally skipped on pushes. Avoid implicit
+    # success() propagating that ancestor skip; require both actual results.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && github.repository == 'CallumWilkinson/fishing-game' &&
+      needs.browser.result == 'success' && needs.quality.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -153,3 +158,18 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+  delivery:
+    name: Verify main deployment
+    needs: deploy
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && github.repository == 'CallumWilkinson/fishing-game' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require a successful deployment
+        env:
+          DEPLOYMENT: ${{ needs.deploy.result }}
+        run: test "$DEPLOYMENT" = success
